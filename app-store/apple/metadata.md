@@ -20,9 +20,10 @@ its content is educational; do not select one without the required review.
 No purchase or login flow is present in the inspected release.
 
 Bundle ID: `com.alqari.lisan`. Native display name: `Lisan`.
-The scaffold currently uses marketing version `1.0`, build `1`; package.json
-is `1.0.0`. Align the console with the actual signed archive and increment
-build numbers for uploads. Do not claim a signed archive was produced here.
+The marketing version and package.json are `1.0.1`. Release CI supplies an
+increasing workflow run number as the build number. Align the console with
+the actual signed archive; verify the run and Apple upload result rather
+than inferring delivery from this metadata.
 
 Use `screenshots/iphone/` and `screenshots/ipad/` for the current required
 slots; `screenshots/iphone-large/` is optional additional coverage.

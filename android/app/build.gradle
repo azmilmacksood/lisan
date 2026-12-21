@@ -8,7 +8,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode = (project.findProperty('lisanVersionCode') ?: '1').toInteger()
-        versionName = (project.findProperty('lisanVersionName') ?: '1.0.0').toString()
+        versionName = (project.findProperty('lisanVersionName') ?: '1.0.1').toString()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

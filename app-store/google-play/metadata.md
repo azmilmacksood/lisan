@@ -9,8 +9,9 @@
 
 Canonical source: `../listing.json`. Category suggestion: Education; app,
 not game. Package name: `no.alqari.lisan`. Native launcher name: `Lisan`.
-The scaffold is versionName `1.0`, versionCode `1`; verify against the
-final signed bundle and increment versionCode for subsequent uploads.
+The versionName is `1.0.1`; release CI supplies an increasing workflow run
+number as versionCode. Verify both values in the final signed bundle and
+keep versionCode above every version previously uploaded to Play Console.
 
 Upload `icon-512.png`, `feature-graphic.png`, and six ordered screenshots
 from each matching `../screenshots/android-*` folder. Tablet files are

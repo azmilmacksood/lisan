@@ -108,7 +108,7 @@ secrets. `*.keystore` files are ignored as an additional safeguard.
 
 The version name comes from `lisan-app/package.json`; versionCode is
 `GITHUB_RUN_NUMBER`, so subsequent workflow runs increase it. A release tag
-such as `lisan-v1.0.0` must match the package version or the build fails.
+such as `lisan-v1.0.1` must match the package version or the build fails.
 Do not reset this workflow's numbering below a versionCode already uploaded
 to Play Console. The signed AAB is ready for manual Play Console upload,
 subject to the publisher's app record, policies and testing. This workflow
