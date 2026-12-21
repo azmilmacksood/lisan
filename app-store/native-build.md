@@ -15,10 +15,10 @@ only refreshes the bundled web assets and artwork.
 
 | Setting | Verified value / source |
 |---|---|
-| Capacitor ID / native name | `com.alqari.lisan` / `Lisan` in `capacitor.config.ts` |
+| Shared Capacitor scaffold ID / native name | `com.alqari.lisan` / `Lisan` in `capacitor.config.ts`; Android applicationId overrides the installed Android package |
 | Web assets | `dist`, no remote `server.url` configured |
-| Android | `android/app/build.gradle`: namespace and applicationId `com.alqari.lisan` |
-| Android resources | `app_name`, activity title `Lisan`; package/scheme `com.alqari.lisan` |
+| Android | `android/app/build.gradle`: applicationId `no.alqari.lisan`, Java namespace `com.alqari.lisan` |
+| Android resources | `app_name`, activity title `Lisan`; package/scheme `no.alqari.lisan` |
 | iOS | Xcode Debug and Release PRODUCT_BUNDLE_IDENTIFIER `com.alqari.lisan` |
 | iOS display/name | `Info.plist`: `Lisan` |
 | Device families | iPhone and iPad (`1,2`) |
@@ -89,8 +89,15 @@ gh run download IOS_RUN_ID -n lisan-ios-simulator --dir .\lisan-native\ios-simul
 The Android job invokes `assembleDebug` or `bundleRelease`, never both.
 It verifies debug APK package/version/launcher/icon/signature, or the release
 AAB signature against the configured keystore alias with `jarsigner -verify
--strict`. Both modes verify `com.alqari.lisan`, the `Lisan` name, absence of
-a remote preview URL and exact bundled production assets.
+-strict`. Both modes verify the `Lisan` name, absence of a remote preview
+URL and exact bundled production assets. Debug APK badging must report
+`no.alqari.lisan`; release uses pinned, checksum-verified official
+bundletool 1.18.3 to validate the actual AAB and inspect its native manifest
+for `no.alqari.lisan` and the intended versionCode/versionName. Capacitor's
+shared config ID and the Java namespace remain `com.alqari.lisan`; neither
+determines the installed Android package once Gradle applicationId is set.
+Do not change the existing iOS bundle ID or provisioning profile to match
+Android: the two store records deliberately use different identifiers.
 
 Release mode uses the same repository secrets as Mushaf:
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`

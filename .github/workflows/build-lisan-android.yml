@@ -74,7 +74,7 @@ jobs:
           assert.equal(config.server?.url, undefined, 'Native builds must not load a remote preview')
           assert.equal(config.android?.allowMixedContent, false)
           const gradle = readFileSync('android/app/build.gradle', 'utf8')
-          assert.match(gradle, /applicationId "com\.alqari\.lisan"/)
+          assert.match(gradle, /applicationId "no\.alqari\.lisan"/)
           assert.doesNotMatch(gradle, /signingConfig\s+signingConfigs\.debug/, 'Release AAB must not use debug signing')
           assert.match(readFileSync('android/app/src/main/res/values/strings.xml', 'utf8'), /name="app_name">Lisan</)
           JS
@@ -102,7 +102,7 @@ jobs:
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$APK" > native-build/apk-badging.txt
-          grep -Fq "package: name='com.alqari.lisan'" native-build/apk-badging.txt
+          grep -Fq "package: name='no.alqari.lisan'" native-build/apk-badging.txt
           grep -Fq "versionCode='$GITHUB_RUN_NUMBER'" native-build/apk-badging.txt
           grep -Fq "versionName='$LISAN_VERSION'" native-build/apk-badging.txt
           grep -Fq "application-label:'Lisan'" native-build/apk-badging.txt
@@ -149,6 +149,28 @@ jobs:
             app/build/outputs/bundle/release/app-release.aab "$KEY_ALIAS" \
             > ../native-build/release-signature.txt
 
+      - name: Verify actual Play bundle package and version
+        if: env.RELEASE_BUILD == 'true'
+        run: |
+          BUNDLETOOL="$RUNNER_TEMP/lisan-bundletool-1.18.3.jar"
+          curl --fail --location --retry 3 \
+            https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar \
+            --output "$BUNDLETOOL"
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $BUNDLETOOL" | sha256sum --check
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          java -jar "$BUNDLETOOL" validate --bundle "$AAB" > native-build/bundle-validation.txt
+          java -jar "$BUNDLETOOL" dump manifest --bundle "$AAB" \
+            > native-build/release-manifest.xml
+          python3 <<'PY'
+          import os, xml.etree.ElementTree as ET
+          manifest = ET.parse("native-build/release-manifest.xml").getroot()
+          android = "{http://schemas.android.com/apk/res/android}"
+          assert manifest.attrib["package"] == "no.alqari.lisan", "Wrong Google Play package"
+          assert manifest.attrib[android + "versionCode"] == os.environ["GITHUB_RUN_NUMBER"]
+          assert manifest.attrib[android + "versionName"] == os.environ["LISAN_VERSION"]
+          print("Verified actual signed AAB manifest: no.alqari.lisan", os.environ["LISAN_VERSION"], os.environ["GITHUB_RUN_NUMBER"])
+          PY
+
       - name: Verify packaged production assets
         run: |
           python3 <<'PY'
@@ -175,7 +197,7 @@ jobs:
               f"{hashlib.sha256(artifact.read_bytes()).hexdigest()}  {artifact.name}\n"
           )
           pathlib.Path("native-build/artifact-scope.txt").write_text(
-              "Lisan / com.alqari.lisan\n"
+              "Lisan / Android applicationId: no.alqari.lisan\n"
               + ("Signed release AAB for Play Console upload; not directly installable.\n"
                  if release else "Installable debug APK, signed only with the CI-generated Android debug key.\n")
               + f"Version: {os.environ['LISAN_VERSION']} ({os.environ['GITHUB_RUN_NUMBER']})\n"

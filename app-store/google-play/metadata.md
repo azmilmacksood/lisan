@@ -8,7 +8,7 @@
 | Release notes | `release-notes.txt` | 500 per language |
 
 Canonical source: `../listing.json`. Category suggestion: Education; app,
-not game. Package name: `com.alqari.lisan`. Native launcher name: `Lisan`.
+not game. Package name: `no.alqari.lisan`. Native launcher name: `Lisan`.
 The scaffold is versionName `1.0`, versionCode `1`; verify against the
 final signed bundle and increment versionCode for subsequent uploads.
 

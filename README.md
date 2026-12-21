@@ -128,7 +128,7 @@ npx cap open android
 npx cap open ios
 ```
 
-The bundle ID is `com.alqari.lisan`. Native display names are `Lisan`. `assets/lisan-icon.png` is the generated master; `scripts/native-assets.mjs` produces web/maskable icons, Android normal/round/adaptive launcher assets, iOS 1024px artwork, and all scaffold splash sizes. The master contains Arabic lettering, not an English book logo.
+The Android application ID is `no.alqari.lisan`, matching the existing Play Console app. The iOS bundle ID remains `com.alqari.lisan`. Capacitor's shared scaffold `appId` and the Android Java namespace remain `com.alqari.lisan`; Android's installed package is set independently by Gradle `applicationId`. Native display names are `Lisan`. `assets/lisan-icon.png` is the generated master; `scripts/native-assets.mjs` produces web/maskable icons, Android normal/round/adaptive launcher assets, iOS 1024px artwork, and all scaffold splash sizes. The master contains Arabic lettering, not an English book logo.
 
 The Android GitHub workflow offers development (installable debug APK) and release (signed AAB) modes, matching Mushaf's shared Al-Qari signing setup. Lisan-specific version tags also build release bundles. Separate iOS workflows compile an unsigned simulator app or a signed App Store IPA. [The native build guide](app-store/native-build.md) lists dispatch commands, artifacts and installation scope. Capacitor synchronization alone does not compile native binaries; Android bundles are not automatically uploaded to Google Play.
 

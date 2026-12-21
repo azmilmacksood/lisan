@@ -6,7 +6,7 @@
 - [x] Six genuine browser-rendered UI scenes at six device dimensions.
 - [x] Opaque store images, icons, Play feature graphic, gallery and manifest.
 - [x] Copy limits, output dimensions/bytes and navigation checked by generator.
-- [x] Capacitor Android/iOS identity inspected: `com.alqari.lisan`, `Lisan`.
+- [x] Native identities: Android `no.alqari.lisan`, iOS `com.alqari.lisan`; launcher name `Lisan`.
 - [ ] Rebuild and regenerate captures after final source review/integration.
 - [ ] Compare against actual installed native builds and replace captures if needed.
 - [ ] No store upload, signing, approval or published availability claimed.

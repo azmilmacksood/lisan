@@ -4,7 +4,7 @@ android {
     namespace = "com.alqari.lisan"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.alqari.lisan"
+        applicationId "no.alqari.lisan"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode = (project.findProperty('lisanVersionCode') ?: '1').toInteger()
