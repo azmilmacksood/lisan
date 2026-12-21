@@ -15,11 +15,13 @@ Lisan is a study aid, not a generic Arabic parser or a substitute for teacher-le
 
 ## Screenshots
 
-| Learning path | Reading in context | Word study |
-| :---: | :---: | :---: |
-| <img src="app-store/raw/iphone/02-follow-a-learning-path.png" alt="Learning path with searchable Nahwu and Sarf lessons" width="240"> | <img src="app-store/raw/iphone/04-read-in-context.png" alt="Al-Ikhlas reading with vowel-mark controls and selectable Arabic words" width="240"> | <img src="app-store/raw/iphone/05-study-a-word.png" alt="Word study showing English and Arabic i'rab, root and word form" width="240"> |
+<p align="center">
+  <img src="app-store/screenshots/iphone/02-follow-a-learning-path.png" alt="Learning path with searchable Nahwu and Sarf lessons" width="32%">
+  <img src="app-store/screenshots/iphone/04-read-in-context.png" alt="Al-Ikhlas reading with vowel-mark controls and selectable Arabic words" width="32%">
+  <img src="app-store/screenshots/iphone/05-study-a-word.png" alt="Word study showing English and Arabic i'rab, root and word form" width="32%">
+</p>
 
-Mobile browser screenshots of the app. See [store materials](app-store/README.md) for the full screenshot set and capture details.
+Framed mobile browser screenshots of the app. See [store materials](app-store/README.md) for the full screenshot set and capture details.
 
 ## Quick start
 
