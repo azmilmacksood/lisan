@@ -1,0 +1,46 @@
+{
+  "name": "lisan-al-qari",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "lint": "eslint .",
+    "test": "node --test scripts/*.test.ts && node scripts/verify-readings-extended.mjs",
+    "test:e2e": "npm run build && playwright test",
+    "sources:verify": "node scripts/fetch-quran.mjs --check",
+    "sources:verify:readings": "node scripts/verify-readings-extended.mjs --remote",
+    "native:assets": "node scripts/native-assets.mjs",
+    "native:sync": "npm run build && cap sync && npm run native:assets"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.3.3",
+    "@capacitor/core": "8.3.3",
+    "@capacitor/ios": "8.3.3",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.3.3",
+    "@axe-core/playwright": "^4.11.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.60.0",
+    "@tailwindcss/vite": "^4.2.4",
+    "@types/node": "^24.12.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "eslint": "^10.2.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.5.0",
+    "sharp": "^0.34.5",
+    "tailwindcss": "^4.2.4",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.58.2",
+    "vite": "^8.0.10"
+  }
+}

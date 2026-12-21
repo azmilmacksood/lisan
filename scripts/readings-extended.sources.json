@@ -1,0 +1,127 @@
+{
+  "verified": "2026-12-21",
+  "scope": "Ancient public-domain Arabic quotations only. English meanings and grammatical annotations are newly authored teaching aids, not translations copied from these sites. No scholarly certification is asserted.",
+  "vocalization": "Teaching tashkeel was supplied or adjusted manually. Source letters are retained; source punctuation and whitespace may be regularized. Letter verification removes Arabic diacritics and punctuation, but does not equate hamza, alif, ya, or ta marbuta variants. The hadith of purification uses the conventional verbal-noun reading الطُّهُورُ; the young-man vocative uses غُلَامُ. These adjustments change vowels, not source letters.",
+  "sources": [
+    {
+      "id": "hl01",
+      "url": "https://sunnah.com/nawawi40:35",
+      "locator": "Hadith 35, complete matn, including the narrator's gesture description. Underlying reference: Sahih Muslim 2564.",
+      "arabic": "لا تحاسدوا، ولا تناجشوا، ولا تباغضوا، ولا تدابروا، ولا يبع بعضكم على بيع بعض، وكونوا عباد الله إخوانا، المسلم أخو المسلم، لا يظلمه، ولا يخذله، ولا يكذبه، ولا يحقره، التقوى هاهنا، ويشير إلى صدره ثلاث مرات، بحسب امرئ من الشر أن يحقر أخاه المسلم، كل المسلم على المسلم حرام: دمه وماله وعرضه."
+    },
+    {
+      "id": "hl02",
+      "url": "https://sunnah.com/nawawi40:36",
+      "locator": "Hadith 36, contiguous opening matn through ما كان العبد في عون أخيه. Underlying reference: Sahih Muslim 2699.",
+      "arabic": "من نفس عن مؤمن كربة من كرب الدنيا نفس الله عنه كربة من كرب يوم القيامة، ومن يسر على معسر، يسر الله عليه في الدنيا والآخرة، ومن ستر مسلما ستره الله في الدنيا والآخرة، والله في عون العبد ما كان العبد في عون أخيه."
+    },
+    {
+      "id": "hl03",
+      "url": "https://sunnah.com/nawawi40:19",
+      "locator": "Hadith 19, first reported matn from يا غلام through وجفت الصحف, excluding the separate subsequent narration. Underlying reference: Jami al-Tirmidhi 2516.",
+      "arabic": "يا غلام! إني أعلمك كلمات: احفظ الله يحفظك، احفظ الله تجده تجاهك، إذا سألت فاسأل الله، وإذا استعنت فاستعن بالله، واعلم أن الأمة لو اجتمعت على أن ينفعوك بشيء لم ينفعوك إلا بشيء قد كتبه الله لك، وإن اجتمعوا على أن يضروك بشيء لم يضروك إلا بشيء قد كتبه الله عليك؛ رفعت الأقلام، وجفت الصحف."
+    },
+    {
+      "id": "hl04",
+      "url": "https://sunnah.com/nawawi40:23",
+      "locator": "Hadith 23, complete matn with the transmitted dual/singular alternative. Underlying reference: Sahih Muslim 223. The complete matn is 37 whitespace-delimited Arabic lexical tokens; no padding added.",
+      "arabic": "الطهور شطر الإيمان، والحمد لله تملأ الميزان، وسبحان الله والحمد لله تملآن أو تملأ ما بين السماء والأرض، والصلاة نور، والصدقة برهان، والصبر ضياء، والقرآن حجة لك أو عليك، كل الناس يغدو، فبائع نفسه فمعتقها أو موبقها."
+    },
+    {
+      "id": "hl05",
+      "url": "https://sunnah.com/nawawi40:24",
+      "locator": "Hadith 24, contiguous opening five addresses from يا عبادي إني حرمت through أغفر لكم. Underlying reference: Sahih Muslim 2577. This is a sustained excerpt, not the entire longer narration.",
+      "arabic": "يا عبادي: إني حرمت الظلم على نفسي، وجعلته بينكم محرما؛ فلا تظالموا. يا عبادي! كلكم ضال إلا من هديته، فاستهدوني أهدكم. يا عبادي! كلكم جائع إلا من أطعمته، فاستطعموني أطعمكم. يا عبادي! كلكم عار إلا من كسوته، فاستكسوني أكسكم. يا عبادي! إنكم تخطئون بالليل والنهار، وأنا أغفر الذنوب جميعا؛ فاستغفروني أغفر لكم."
+    },
+    {
+      "id": "hl06",
+      "url": "https://sunnah.com/nawawi40:26",
+      "locator": "Hadith 26, complete matn. Underlying references: Sahih al-Bukhari 2989 and Sahih Muslim 1009.",
+      "arabic": "كل سلامى من الناس عليه صدقة، كل يوم تطلع فيه الشمس تعدل بين اثنين صدقة، وتعين الرجل في دابته فتحمله عليها أو ترفع له عليها متاعه صدقة، والكلمة الطيبة صدقة، وبكل خطوة تمشيها إلى الصلاة صدقة، وتميط الأذى عن الطريق صدقة."
+    },
+    {
+      "id": "hl07",
+      "url": "https://sunnah.com/nawawi40:37",
+      "locator": "Hadith 37, complete matn, retaining the source's joined spelling سبعمائة. Underlying references: Sahih al-Bukhari 6491 and Sahih Muslim 131.",
+      "arabic": "إن الله كتب الحسنات والسيئات، ثم بين ذلك، فمن هم بحسنة فلم يعملها كتبها الله عنده حسنة كاملة، وإن هم بها فعملها كتبها الله عنده عشر حسنات إلى سبعمائة ضعف إلى أضعاف كثيرة، وإن هم بسيئة فلم يعملها كتبها الله عنده حسنة كاملة، وإن هم بها فعملها كتبها الله سيئة واحدة."
+    },
+    {
+      "id": "hl08",
+      "url": "https://sunnah.com/nawawi40:6",
+      "locator": "Hadith 6, complete matn. Underlying references: Sahih al-Bukhari 52 and Sahih Muslim 1599.",
+      "arabic": "إن الحلال بين، وإن الحرام بين، وبينهما أمور مشتبهات لا يعلمهن كثير من الناس، فمن اتقى الشبهات فقد استبرأ لدينه وعرضه، ومن وقع في الشبهات وقع في الحرام، كالراعي يرعى حول الحمى يوشك أن يرتع فيه، ألا وإن لكل ملك حمى، ألا وإن حمى الله محارمه، ألا وإن في الجسد مضغة إذا صلحت صلح الجسد كله، وإذا فسدت فسد الجسد كله، ألا وهي القلب."
+    },
+    {
+      "id": "c01",
+      "url": "https://quran.ksu.edu.sa/tafseer/katheer/sura1-aya2.html",
+      "locator": "Ibn Kathir, commentary on al-Fatihah 1:2, complete paragraph from ولكنهم اختلفوا to والله أعلم. The repeated source wording من حيث ما يقعان عليه is preserved, not silently emended.",
+      "arabic": "ولكنهم اختلفوا: أيهما أعم، الحمد أو الشكر؟ على قولين، والتحقيق أن بينهما عموما وخصوصا، فالحمد أعم من الشكر من حيث ما يقعان عليه؛ لأنه يكون على الصفات اللازمة والمتعدية، تقول: حمدته لفروسيته وحمدته لكرمه. وهو أخص لأنه لا يكون إلا بالقول، والشكر أعم من حيث ما يقعان عليه، لأنه يكون بالقول والعمل والنية، كما تقدم، وهو أخص؛ لأنه لا يكون إلا على الصفات المتعدية، لا يقال: شكرته لفروسيته، وتقول: شكرته على كرمه وإحسانه إلي. هذا حاصل ما حرره بعض المتأخرين، والله أعلم."
+    },
+    {
+      "id": "c02",
+      "url": "https://quran.ksu.edu.sa/tafseer/katheer/sura1-aya6.html",
+      "locator": "Ibn Kathir, commentary on al-Fatihah 1:6, answer from فالجواب to وأطراف النهار. It follows the question about a believer repeatedly asking for guidance; stops before the subsequent Quran quotation.",
+      "arabic": "فالجواب: أن لا، ولولا احتياجه ليلا ونهارا إلى سؤال الهداية لما أرشده الله إلى ذلك؛ فإن العبد مفتقر في كل ساعة وحالة إلى الله تعالى في تثبيته على الهداية، ورسوخه فيها، وتبصره، وازدياده منها، واستمراره عليها، فإن العبد لا يملك لنفسه نفعا ولا ضرا إلا ما شاء الله، فأرشده تعالى إلى أن يسأله في كل وقت أن يمده بالمعونة والثبات والتوفيق، فالسعيد من وفقه الله تعالى لسؤاله؛ فإنه تعالى قد تكفل بإجابة الداعي إذا دعاه، ولا سيما المضطر المحتاج المفتقر إليه آناء الليل وأطراف النهار."
+    },
+    {
+      "id": "c03",
+      "url": "https://quran.ksu.edu.sa/tafseer/katheer/sura1-aya6.html",
+      "locator": "Ibn Kathir, commentary on al-Fatihah 1:6, complete paragraph from وكل هذه الأقوال to ولله الحمد. Its antecedents are the preceding explanations of the straight path.",
+      "arabic": "وكل هذه الأقوال صحيحة، وهي متلازمة، فإن من اتبع النبي صلى الله عليه وسلم، واقتدى باللذين من بعده أبي بكر وعمر، فقد اتبع الحق، ومن اتبع الحق فقد اتبع الإسلام، ومن اتبع الإسلام فقد اتبع القرآن، وهو كتاب الله وحبله المتين، وصراطه المستقيم، فكلها صحيحة يصدق بعضها بعضا، ولله الحمد."
+    },
+    {
+      "id": "c04",
+      "url": "https://shamela.ws/book/12320/738",
+      "locator": "Ibn Khaldun, Tarikh, volume 1, printed page 740: chapter VI, section 39, opening from اعلم to عن ذلك التعليم من الملكات. Original author text only, not the edition's footnotes.",
+      "arabic": "اعلم أن تعليم الولدان للقرآن شعار الدين أخذ به أهل الملة ودرجوا عليه في جميع أمصارهم لما يسبق فيه إلى القلوب من رسوخ الإيمان وعقائده من آيات القرآن وبعض متون الأحاديث. وصار القرآن أصل التعليم الذي يبنى عليه ما يحصل بعد من الملكات. وسبب ذلك أن التعليم في الصغر أشد رسوخا وهو أصل لما بعده لأن السابق الأول للقلوب كالأساس للملكات. وعلى حسب الأساس وأساليبه يكون حال من يبنى عليه. واختلفت طرقهم في تعليم القرآن للولدان باختلافهم باعتبار ما ينشأ عن ذلك التعليم من الملكات."
+    },
+    {
+      "id": "c05",
+      "url": "https://shamela.ws/book/12320/732",
+      "locator": "Ibn Khaldun, Tarikh, volume 1, printed page 734, section 37: complete opening instructional paragraph, from اعلم أن تلقين to ثلاث تكرارات. The edition's footnote marker after يرد is omitted; its original author text is retained.",
+      "arabic": "اعلم أن تلقين العلوم للمتعلمين إنما يكون مفيدا إذا كان على التدريج شيئا فشيئا وقليلا قليلا يلقى عليه أولا مسائل من كل باب من الفن هي أصول ذلك الباب. ويقرب له في شرحها على سبيل الإجمال ويراعى في ذلك قوة عقله واستعداده لقبول ما يرد عليه حتى ينتهي إلى آخر الفن وعند ذلك يحصل له ملكة في ذلك العلم إلا أنها جزئية وضعيفة. وغايتها أنها هيأته لفهم الفن وتحصيل مسائله. ثم يرجع به إلى الفن ثانية فيرفعه في التلقين عن تلك الرتبة إلى أعلى منها ويستوفي الشرح والبيان ويخرج عن الإجمال ويذكر له ما هنالك من الخلاف ووجهه إلى أن ينتهي إلى آخر الفن فتجود ملكته. ثم يرجع به وقد شد فلا يترك عويصا ولا مهما ولا مغلقا إلا وضحه وفتح له مقفله فيخلص من الفن وقد استولى على ملكته هذا وجه التعليم المفيد وهو كما رأيت إنما يحصل في ثلاث تكرارات."
+    },
+    {
+      "id": "c06",
+      "url": "https://quran.ksu.edu.sa/tafseer/katheer/sura1-aya5.html",
+      "locator": "Ibn Kathir, commentary on al-Fatihah 1:5: from العبادة في اللغة through والتفويض إلى الله عز وجل. The verse quoted by the author is retained as part of this classical quotation; no Quran source dataset is modified.",
+      "arabic": "العبادة في اللغة من الذلة، يقال: طريق معبد، وبعير معبد، أي: مذلل، وفي الشرع: عبارة عما يجمع كمال المحبة والخضوع والخوف. وقدم المفعول وهو إياك، وكرر؛ للاهتمام والحصر، أي: لا نعبد إلا إياك، ولا نتوكل إلا عليك، وهذا هو كمال الطاعة. والدين يرجع كله إلى هذين المعنيين، وهذا كما قال بعض السلف: الفاتحة سر القرآن، وسرها هذه الكلمة: إياك نعبد وإياك نستعين، فالأول تبرؤ من الشرك، والثاني تبرؤ من الحول والقوة، والتفويض إلى الله عز وجل."
+    },
+    {
+      "id": "c07",
+      "url": "https://quran.ksu.edu.sa/tafseer/katheer/sura1-aya5.html",
+      "locator": "Ibn Kathir, commentary on al-Fatihah 1:5: from وقد أجيب through لافتقار الجميع إلى الله عز وجل. The introductory question asks why an individual worshipper speaks in the plural. The selected text reports more than one explanation.",
+      "arabic": "وقد أجيب: بأن المراد من ذلك الإخبار عن جنس العباد والمصلي فرد منهم، ولا سيما إن كان في جماعة أو إمامهم، فأخبر عن نفسه وعن إخوانه المؤمنين بالعبادة التي خلقوا لأجلها، وتوسط لهم بخير، ومنهم من قال: يجوز أن تكون للتعظيم، كأن العبد قيل له: إذا كنت في العبادة فأنت شريف وجاهك عريض فقل: إياك نعبد وإياك نستعين، وإذا كنت خارج العبادة فلا تقل: نحن ولا فعلنا، ولو كنت في مائة ألف أو ألف ألف لافتقار الجميع إلى الله عز وجل."
+    },
+    {
+      "id": "c08",
+      "url": "https://shamela.ws/book/12320/731",
+      "locator": "Ibn Khaldun, Tarikh, volume 1, printed page 733, section 36: from ذهب كثير through وصعوبة استخراج المسائل من بينها. This includes the criticism and its explanation, not the preceding chapter's remarks about plagiarism.",
+      "arabic": "ذهب كثير من المتأخرين إلى اختصار الطرق والأنحاء في العلوم يولعون بها ويدونون منها برنامجا مختصرا في كل علم يشتمل على حصر مسائله وأدلتها باختصار في الألفاظ وحشو القليل منها بالمعاني الكثيرة من ذلك الفن. وصار ذلك مخلا بالبلاغة وعسرا على الفهم. وربما عمدوا إلى الكتب الأمهات المطولة في الفنون للتفسير والبيان فاختصروها تقريبا للحفظ كما فعله ابن الحاجب في الفقه وابن مالك في العربية والخونجي في المنطق وأمثالهم. وهو فساد في التعليم وفيه إخلال بالتحصيل وذلك لأن فيه تخليطا على المبتدئ بإلقاء الغايات من العلم عليه وهو لم يستعد لقبولها بعد وهو من سوء التعليم كما سيأتي. ثم فيه مع ذلك شغل كبير على المتعلم بتتبع ألفاظ الاختصار العويصة للفهم بتزاحم المعاني عليها وصعوبة استخراج المسائل من بينها."
+    },
+    {
+      "id": "c09",
+      "url": "https://shamela.ws/book/12320/743",
+      "locator": "Ibn Khaldun, Tarikh, volume 1, printed page 745, section 41: from والاصطلاحات through ومباشرة الرجال, stopping before the Quran quotation. Source reading المكان is preserved; the edition notes الملكات as a variant. Teaching vocalization takes طرق توصل وتنهض as طُرُقٌ تُوصِلُ وَتُنْهِضُ, with the following coordinated verbs also describing طرق.",
+      "arabic": "والاصطلاحات أيضا في تعليم العلوم مخلطة على المتعلم حتى لقد يظن كثير منهم أنها جزء من العلم. ولا يدفع عنه ذلك إلا مباشرته لاختلاف الطرق فيها من المعلمين. فلقاء أهل العلوم وتعدد المشايخ يفيده تمييز الاصطلاحات بما يراه من اختلاف طرقهم فيها فيجرد العلم عنها ويعلم أنها أنحاء تعليم وطرق توصل وتنهض قواه إلى الرسوخ والاستحكام في المكان وتصحح معارفه وتميزها عن سواها مع تقوية ملكته بالمباشرة والتلقين وكثرتهما من المشيخة عند تعددهم وتنوعهم. وهذا لمن يسر الله عليه طرق العلم والهداية. فالرحلة لا بد منها في طلب العلم لاكتساب الفوائد والكمال بلقاء المشايخ ومباشرة الرجال."
+    },
+    {
+      "id": "c10",
+      "url": "https://shamela.ws/book/12320/733",
+      "locator": "Ibn Khaldun, Tarikh, volume 1, printed page 735, section 37: from ولا ينبغي للمعلم through وهجر العلم والتعليم. Two connected explanations on coherent study and readiness for more material.",
+      "arabic": "ولا ينبغي للمعلم أن يزيد متعلمه على فهم كتابه الذي أكب على التعليم منه بحسب طاقته وعلى نسبة قبوله للتعليم مبتدئا كان أو منتهيا ولا يخلط مسائل الكتاب بغيرها حتى يعيه من أوله إلى آخره ويحصل أغراضه ويستولي منه على ملكة بها ينفذ في غيره. لأن المتعلم إذا حصل ملكة ما في علم من العلوم استعد بها لقبول ما بقي وحصل له نشاط في طلب المزيد والنهوض إلى ما فوق حتى يستولي على غايات العلم وإذا خلط عليه الأمر عجز عن الفهم وأدركه الكلال وانطمس فكره ويئس من التحصيل وهجر العلم والتعليم."
+    },
+    {
+      "id": "c11",
+      "url": "https://shamela.ws/book/12320/733",
+      "locator": "Ibn Khaldun, Tarikh, volume 1, printed page 735, section 37: from وكذلك ينبغي لك through الملكة الناشئة عنه; stops before the following Quran quotation. Distinct from c10: this passage addresses excessive fragmentation, recall, and continuity of practice.",
+      "arabic": "وكذلك ينبغي لك أن لا تطول على المتعلم في الفن الواحد بتفريق المجالس وتقطيع ما بينها لأنه ذريعة إلى النسيان وانقطاع مسائل الفن بعضها من بعض فيعسر حصول الملكة بتفريقها. وإذا كانت أوائل العلم وأواخره حاضرة عند الفكرة مجانبة للنسيان كانت الملكة أيسر حصولا وأحكم ارتباطا وأقرب صبغة لأن الملكات إنما تحصل بتتابع الفعل وتكراره وإذا تنوسي الفعل تنوسيت الملكة الناشئة عنه."
+    },
+    {
+      "id": "c12",
+      "url": "https://shamela.ws/book/12320/769",
+      "locator": "Ibn Khaldun, Tarikh, volume 1, printed page 771, section 49: from إلا أن اللغات through ولقن العبارة عن المقاصد منهم. The selected argument is that acquired language abilities remain learnable through sustained engagement with earlier speech and writing.",
+      "arabic": "إلا أن اللغات لما كانت ملكات كما مر كان تعلمها ممكنا شأن سائر الملكات. ووجه التعليم لمن يبتغي هذه الملكة ويروم تحصيلها أن يأخذ نفسه بحفظ كلامهم القديم الجاري على أساليبهم من القرآن والحديث وكلام السلف ومخاطبات فحول العرب في أسجاعهم وأشعارهم وكلمات المولدين أيضا في سائر فنونهم حتى يتنزل لكثرة حفظه لكلامهم من المنظوم والمنثور منزلة من نشأ بينهم ولقن العبارة عن المقاصد منهم."
+    }
+  ]
+}

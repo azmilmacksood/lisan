@@ -1,0 +1,156 @@
+# Lisan Al-Qari
+
+A separate, static Quranic Arabic learning app in the Bidayah Al-Qari visual family. The web name is **Lisan Al-Qari**; native launcher and manifest short names are **Lisan**. The generated Arabic icon reads **لِسَان**.
+
+## Run and verify
+
+Use Node 22.18+ or a newer supported release. On Windows, use `npm.cmd` / `npx.cmd` if PowerShell blocks the `.ps1` shims.
+
+```powershell
+Set-Location lisan-app
+npm ci
+npm run dev
+npm test
+npm run lint
+npm run build
+npx playwright install chromium webkit
+npm run test:e2e -- --workers=2
+npm run sources:verify
+# Optional live prose-source comparison (some sites block automated requests):
+npm run sources:verify:readings
+```
+
+`test:e2e` builds the app and runs against its production preview, not the Vite development page. Linux CI installs browser operating-system dependencies with `npx playwright install --with-deps chromium webkit`. Before every commit affecting this app, also run `npx tsc --noEmit`.
+
+## Material and curriculum validation
+
+| Material | Included |
+|---|---:|
+| Nahwu lessons | 31 |
+| Sarf lessons | 25 |
+| Original instructional examples | 168 |
+| Original lesson-end readings | 56 |
+| Lesson checks | 280 |
+| Quran verses | 64 |
+| Hadith selections | 24 |
+| Classical passages | 12 |
+| Classical Arabic lexical words | 1,035 |
+| Reading collections | 17 |
+| Reading checks | 100 |
+| Curated lexical word-occurrence analyses | 1,792 |
+
+Every lesson pairs its three explanations with three examples on one scrollable Learn page, followed by three practice checks and a final passage with two checks. Each explanation is stored with its example, not in an independently indexed array. Learn and Practice always retain the supplied tashkeel; only reading passages follow the vowel-mark preference. Activity types include choosing an answer, selecting a word, Arabic recall with optional letter-bank assistance, and phrase ordering. Completion requires correcting all five checks. Completing a lesson automatically opens the next lesson; the end of the course opens the reading library. First-try scores and review reminders retain mistakes/assistance rather than treating retries as first-try success.
+
+Settings offers **Single path** (the default) or **Separate Nahwu and Sarf tracks**. The single path interleaves the subjects across six ordered stages, from word classes and roots through sentence construction, verb forms, detailed constructions and both analysis capstones. Separate mode keeps the traditional subject-specific order. Switching modes retains completed checks, scores and bookmarks. All lesson titles have a Nahwu/Sarf prefix and a short vowelled Arabic topic name in brackets.
+
+The topic inventory and sequence were compared with:
+
+- [Darul Fath's published al-Ajurrumiyyah / Matn Bina al-Afal syllabus](https://darulfath.deandesk.com/pages/intermediate-arabic-program-curriculum): parts of speech, inflection, active/passive subjects, nominal governors, followers, accusatives, genitives, conjugation, derived forms, and weak verbs.
+- [SeekersGuidance's Ajurrumiyyah and Matn al-Izzi outcomes](https://academy.seekersguidance.org/course/index.php?categoryid=24&lang=en): a second comparison for traditional grammar, triliteral/quadriliteral forms, conjugation, weak families, and derived nouns.
+
+The comparison exposed gaps in the initial 40-lesson draft. Sixteen dedicated lessons were added, including secondary signs, the five nouns/diptotes, deputy subject, two-object verbs, badal, further accusatives, all six conventional Form I vowel pairs, derived conjugation, weak-family transformations, quadriliterals, and quality/elative recognition. Prerequisites were placed before dependent lessons rather than appending all additions at the end.
+
+`src/data/alignment.ts` records the topic-to-lesson map and prerequisite edges; tests reject missing lesson mappings and backward prerequisites in the single path. Curriculum/build commentary stays in this documentation rather than interrupting the learner interface.
+
+This is **documented topic/sequence alignment**, not institutional endorsement, a scholarly certification, or proof of mastery. It is not a full reproduction of any classical textbook. All teaching prose and exercises are original. Further study is required for broad vocabulary, the full number system, exhaustive weak/doubly weak paradigms, detailed ilal/ibdal, advanced derivation and government, rhetoric, listening, and free writing. Representative short checks are not equivalent to teacher-assessed unseen reading.
+
+## Readings, tashkeel and sources
+
+The library contains eleven complete short surahs (1, 94, 97, 102, 103, 107, 108, 110, 112, 113, 114), Al-Alaq 96:1-5, 24 selected Hadith units, and 12 classical prose passages. Five passages are from Ibn Kathir's Tafsir al-Fatiha; seven are from Ibn Khaldun's Muqaddimah on learning and language. The classical selection totals 1,035 words; individual passages contain 50–142 words. Eight sustained Hadith selections add 396 words: seven contain 40–64 words, while the complete matn of Nawawi 23 is preserved at 37 rather than padded. Every lexical occurrence is selectable, with occurrence-specific irab and morphology; standalone Quran pause signs remain visible but are not assigned word indices.
+
+- Quran strings are unchanged snapshots of Quran.com API v4 `text_uthmani` and separately supplied `text_imlaei_simple`. The plain Quran view is **not** produced by modifying the vowelled source. `sources:verify` re-fetches all 64 verses in both fields and compares complete strings.
+- Hadith excerpts link to the full Arabic narration on Sunnah.com: Bukhari 1, 10, 13, 69, 2989, 5027, 6013, 6018, 6116, 6168; Muslim 55a, 223, 2699a, 2564c. Some narrations supply more than one selected unit. The unvowelled Hadith view is a study rendering.
+- The eight longer selections use Nawawi's Forty Hadith 6, 19, 23, 24, 26, 35, 36 and 37, with their underlying collection references retained. Classical sources are the KSU Ibn Kathir text and Shamela's Ibn Khaldun text. `scripts/readings-extended.sources.json` retains Arabic snapshots, exact locations, added teaching-vowel provenance and textual variants. No modern English translations are copied.
+- `npm test` checks all 20 new passages against their source-letter snapshots, validates both vowel modes and every lexical index, and enforces the classical depth floor. The 17 linked pages were retrieved and inspected during authoring. The optional live Node verifier is currently blocked by HTTP 403 at the first Sunnah.com URL; that run does not establish the availability of later URLs. The ordinary local checks are reproducible without network access.
+- c09 retains the main source's المكان, vocalized الْمَكَانِ, rather than substituting the footnote variant الملكات. Its chosen vocalization of طرق توصل وتنهض is recorded in the source snapshot. Added classical teaching vowels are not claimed to be a critical edition.
+- Analysis shows the original vowelled word once at the top. Irab is exposed first; root and the curated word-form explanation expand on demand, without repeating a dictionary headword. Fixed particles/pronouns are not assigned invented triliteral roots. Important alternative parses and lexical cautions are documented.
+- English glosses are original short learning aids. Instructional examples and the 56 lesson-end passages are original compositions, not Quran/Hadith quotations. No build/provenance disclaimers are repeated under examples or narrations.
+- Quran attribution and verbatim-preservation terms are in `public/TEXT-NOTICE.txt`; [Tanzil's terms](https://tanzil.net/docs/text_license) are linked in the app.
+- The unchanged KFGQPC Hafs font and its license are reused from Bidayah. `public/fonts/LICENSE.txt` records the source and terms.
+- The [Quranic Arabic Corpus documentation](https://corpus.quran.com/documentation/) was a terminology reference; **its dataset is not bundled or relabeled under a different license**. Analyses are curated teaching content, not a generic parser or a replacement for tafsir.
+
+## Desktop/mobile UX reassessment
+
+The Bidayah comparison covered its header, stone/emerald palette, Arabic typeface, bounded reading space, next/back rhythm, help disclosure, modal/sheet behaviour, touch targets, and safe-area handling. Lisan keeps separate Learn/Read/Review navigation because its grammar curriculum and connected library need more structure than Bidayah's single-word reader.
+
+| Finding in the first draft | Applied correction |
+|---|---|
+| Home's stray title below Start Learning had no clear purpose and could point at a merely browsed future topic | Explicit next-lesson card places its title and position before the action; browsing ahead without attempting checks does not change the starting point |
+| Isolating explanations from examples made the rule harder to follow | Each explanation and its example stay together on the same naturally scrollable Learn page |
+| Independently stored explanations and examples could be paired with the wrong concept | Each example owns its explanation in the lesson data; all 56 lessons are reviewed for concept-by-concept progression |
+| Gender and number examples changed multiple variables at once | Parallel male/female pairs progress from singular to dual to plural; controlled contrasts are reviewed throughout the course |
+| Some questions supplied the answer or tested copying | All 280 lesson checks reviewed; recall prompts now require a transformation or inference, including making كِتَابٌ definite without supplying الْكِتَابُ |
+| English-only grammatical terminology hindered Arabic recognition | Context-specific Arabic terms accompany grammatical names in questions and choices, distinguishing a verbal subject from a nominal topic or passive deputy |
+| Three activities appeared on one page | One activity at a time, next/back controls, saved corrected checks, explicit final completion |
+| Two final checks appeared together | One reading check at a time while the passage remains available |
+| Repeated activity labels and completion choices interrupted learning | Removed redundant labels/counters and duplicate success badges; completion automatically advances and lesson navigation is centered |
+| Arabic answer choices used the system font | Shared Arabic font class on choices and Arabic-only font coverage in the global font stack keep Arabic consistent without changing English typography |
+| The Quran font substituted missing-glyph circles for Arabic punctuation | Restrict its Unicode range to Arabic letters and marks; punctuation uses a supported system fallback while source text is unchanged |
+| Roman-numbered forms were not enough to recognize an Arabic verb family | Word study adds the Arabic family name and ف ع ل scale for Forms I–X; Form I shows all three basic past-vowel patterns rather than implying a single one |
+| Word-study headers repeated long editorial excerpt descriptions | Keep the concise source citation and word position; full provenance remains in the source data and link |
+| Generic disclaimers cluttered examples, Hadith and word study | Removed; build/curriculum documentation stays here, attribution is collapsed in Settings, and the in-app Guide is only a searchable grammar glossary |
+| Teacher/account controls were unnecessary for this app | Removed all teacher/student UI; retain ordinary local progress and safely read existing stored data |
+| Eight Hadith on one screen and a large quiz interrupted reading | One narration/passage per page, Previous/Next and a jump selector; comprehension checks expand on demand |
+| Green-tinted dark theme and large word-study panel differed from Bidayah | Bidayah stone tokens/font, fixed compact dialog header, mobile bottom sheet, progressive morphology detail |
+| Mobile dialog focus differed between Chromium and WebKit | Explicit initial focus, focus return to the touched word, native Escape handling |
+| Mobile actions risked sitting behind bottom navigation | Natural lesson scrolling and safe bottom spacing; browser checks assert the Practice action stays above the navigation at 320px |
+| Generic book/English launcher artwork did not match the sibling app | Generated Arabic Lisan artwork using Bidayah's icon as a visual reference; rebuilt every platform size |
+
+Browser coverage includes desktop Chromium (1440px), narrow mobile Chromium (360px), iPhone-size WebKit (390px), 320px width and short landscape viewports, light/dark/large Arabic, keyboard focus, tashkeel mappings in every collection, both learning modes, local progress/reset, corrupt-data recovery, and WCAG A/AA automated checks on principal routes. A desktop traversal completes every lesson through all 280 actual checks and verifies each automatic next-lesson transition. Automated checks supplement rather than replace visual review or testing on physical phones.
+
+## Local data and architecture
+
+No backend, runtime API key, account service, analytics, ads, or student-data upload. Lesson and reading data and the Arabic font are bundled. External source links require internet; no web service-worker offline-install guarantee is made.
+
+Completed lessons, first-try scores, partial checks, review, reading checks, bookmarks and preferences are stored on this device under `lisan-al-qari:v1`. There are no teacher settings, student selectors, names to enter or login. Clearing browser data loses progress; the app has no cloud backup.
+
+The early profile-based storage format remains readable for compatibility: the previously active progress is used, and inactive legacy records are preserved during ordinary updates/reset. No hidden profile is automatically erased when removing the UI. Invalid stored data is preserved until explicit all-data recovery; ordinary reset cannot silently overwrite it. Storage failures are logged and surfaced.
+
+Data lives in `src/data/`; grading/progress in `src/lib/learning.ts`; profile parsing in `src/lib/students.ts`; persistence in `src/hooks/useLearning.ts`. Hash routes do not need a routing server. Existing apps share no runtime code with Lisan.
+
+## Native projects and artwork
+
+```powershell
+npm run native:sync
+npx cap open android
+# On macOS:
+npx cap open ios
+```
+
+The bundle ID is `com.alqari.lisan`. Native display names are `Lisan`. `assets/lisan-icon.png` is the generated master; `scripts/native-assets.mjs` produces web/maskable icons, Android normal/round/adaptive launcher assets, iOS 1024px artwork, and all scaffold splash sizes. The master contains Arabic lettering, not an English book logo.
+
+Scaffold generation and Capacitor synchronization are not signed-binary builds. Android needs a compatible JDK/Android SDK; iOS compilation/signing requires macOS and Xcode. No signing credentials, store upload, or native release are included.
+
+## Separate Azure publication
+
+**Publication is blocked in this session:** Azure CLI/subscription authorization is unavailable and the repository has no `LISAN_AZURE_STATIC_WEB_APPS_API_TOKEN`. Other apps' tokens must not be used. No live Lisan URL has been verified.
+
+When an authorized owner is available:
+
+1. Install Azure CLI and sign in locally with `az login`. Confirm the intended subscription using `az account list --output table`. Do not paste credentials or deployment tokens into chat.
+2. From this app directory, run the guarded script with the actual intended subscription ID:
+
+   ```powershell
+   .\scripts\deploy-azure.ps1 -SubscriptionId '<subscription-guid>'
+   ```
+
+   The script checks/builds the app, targets only the separate `rg-lisan-alqari` group and `lisan-alqari` site, uses the **Free** SKU, and refuses pre-existing unrelated resources or ownership/plan mismatches. Every Azure command carries the requested subscription; it does not switch a shared CLI's active subscription. It uploads `dist` without printing the deployment token and reports a URL only after checking HTTP 200 and `data-app="lisan-al-qari"`. Provisioning can leave the separate resource group/site behind if a later step fails; inspect Azure before retrying an uncertain upload.
+3. Configure the GitHub Actions secret from **that Lisan site's** deployment token. The following PowerShell passes it directly to `gh` without displaying it:
+
+   ```powershell
+   $subscription = '<subscription-guid>'
+   $token = az staticwebapp secrets list --subscription $subscription `
+       --name lisan-alqari --resource-group rg-lisan-alqari `
+       --query properties.apiKey --output tsv
+   if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($token)) {
+       throw 'Could not obtain the Lisan token. No GitHub secret was changed.'
+   }
+   try {
+       $token.Trim() | gh secret set LISAN_AZURE_STATIC_WEB_APPS_API_TOKEN --repo azmilmacksood/rise
+       if ($LASTEXITCODE -ne 0) { throw 'Could not save the Lisan deployment secret.' }
+   } finally { $token = $null }
+   ```
+
+4. Once these changes are integrated into `main`, `.github/workflows/deploy-lisan-app.yml` builds/tests on Lisan changes and publishes only from `main`. PRs validate but do not deploy. The workflow can be run manually from `main` and verifies the returned site marker. It does not provision Azure resources, alter other apps, or change DNS.
+
+The script's PowerShell syntax can be checked locally without Azure, but provisioning/upload behaviour still requires a real authorized subscription. Do not equate deploy-ready configuration with an actual publication.
