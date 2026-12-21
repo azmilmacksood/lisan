@@ -54,6 +54,9 @@ test('every incremental lesson has distinct instruction, examples and a two-chec
         assert.ok(!isCorrect(task, task.words.map((_, index) => task.words.length - 1 - index)))
       }
     }
+    for (const task of lesson.tasks.slice(3)) {
+      if (task.kind === 'word') assert.equal(task.text, lesson.reading.ar, `${lesson.id}: final word check must use the displayed reading`)
+    }
   }
 })
 

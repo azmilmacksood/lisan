@@ -1,0 +1,522 @@
+{
+  "app": "Lisan Al-Qari",
+  "nativeName": "Lisan",
+  "appId": "com.alqari.lisan",
+  "provenance": "Real running local Lisan UI captured by Playwright Chromium; browser-rendered device previews, not native or physical-device captures. See previewMode for the detected server type.",
+  "progress": "Fresh isolated browser storage for every scene. No invented completion, ratings or learner results.",
+  "source": "http://127.0.0.1:4181",
+  "capturedAt": "2026-12-21T14:15:51.753Z",
+  "listingSha256": "f0b213f3699e0fff579bd1ad65493f5ae9e1de42b8bad4e6fca632d4ec11f19e",
+  "copyLengths": {
+    "name": {
+      "length": 13,
+      "maximum": 30
+    },
+    "subtitle": {
+      "length": 28,
+      "maximum": 30
+    },
+    "shortDescription": {
+      "length": 69,
+      "maximum": 80
+    },
+    "promotionalText": {
+      "length": 167,
+      "maximum": 170
+    },
+    "keywords": {
+      "length": 74,
+      "maximum": 100
+    },
+    "description": {
+      "length": 2767,
+      "maximum": 4000
+    },
+    "whatsNew": {
+      "length": 278,
+      "maximum": 500
+    },
+    "reviewNotes": {
+      "length": 1234,
+      "maximum": 4000
+    }
+  },
+  "scripts": {
+    "/assets/vendor-BYu0TnIp.js": "31193c07082e419a05dd9e35aac7b5b8081b37864934966c0fc1f82152e6e980",
+    "/assets/index-F_fXh1I0.js": "d6ec4b7f58b51769d3b82825bb313b20d449f08c20e47aef848d392295dfcd7c"
+  },
+  "files": [
+    {
+      "file": "apple/icon-1024.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1191401,
+      "sha256": "347373a440b4b465f654ded93eeef9cc7ac5096f9e6b564cec872a448646e852"
+    },
+    {
+      "file": "google-play/icon-512.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 318539,
+      "sha256": "0f7f74ffd1f3c83d8faf0b5f429b2b9e5bb7a81b2076c6afbf0d2e6ceba8e665"
+    },
+    {
+      "file": "raw/iphone/01-a-clear-next-step.png",
+      "width": 1206,
+      "height": 2622,
+      "bytes": 114594,
+      "sha256": "5b11e6b27966bee88f765fcb12a910083edf6eb79aba5c141887121075c0b028"
+    },
+    {
+      "file": "screenshots/iphone/01-a-clear-next-step.png",
+      "width": 1206,
+      "height": 2622,
+      "bytes": 212340,
+      "sha256": "231f7bc519b1df54c0c31212f7ecee97cbeedd7d4b7e5c68de300141185b451f"
+    },
+    {
+      "file": "raw/iphone/02-follow-a-learning-path.png",
+      "width": 1206,
+      "height": 2622,
+      "bytes": 162725,
+      "sha256": "2e0964b76ebe113b9ca1797bcd6155baa6728b3ad14417dc603d82e6f61ce217"
+    },
+    {
+      "file": "screenshots/iphone/02-follow-a-learning-path.png",
+      "width": 1206,
+      "height": 2622,
+      "bytes": 306084,
+      "sha256": "21191f7db227c43255da7519ac00711891fd7968ca84242069bdaada5fe6b78c"
+    },
+    {
+      "file": "raw/iphone/03-put-ideas-into-practice.png",
+      "width": 1206,
+      "height": 2622,
+      "bytes": 130142,
+      "sha256": "a7f3a22078a24c6f5e87c21fdeb932d4b418ac0c91f497b66ffaf6779137c735"
+    },
+    {
+      "file": "screenshots/iphone/03-put-ideas-into-practice.png",
+      "width": 1206,
+      "height": 2622,
+      "bytes": 229352,
+      "sha256": "d16c5dea2f20947c9422b6f7958544aa71e3d437083a12095dc74e07a2abb6ae"
+    },
+    {
+      "file": "raw/iphone/04-read-in-context.png",
+      "width": 1206,
+      "height": 2622,
+      "bytes": 120862,
+      "sha256": "c248f41cce69a432a4793f271cec073f0bcb717f141039cafbd950b965f8e556"
+    },
+    {
+      "file": "screenshots/iphone/04-read-in-context.png",
+      "width": 1206,
+      "height": 2622,
+      "bytes": 232434,
+      "sha256": "6e2cd38f526eceec967f27dad88953576d3f89a7f97db5fe935b79d89e0458db"
+    },
+    {
+      "file": "raw/iphone/05-study-a-word.png",
+      "width": 1206,
+      "height": 2622,
+      "bytes": 107716,
+      "sha256": "c27a536de7d07380516a11af6e51c6ae0358222116a27385a158cac644508a11"
+    },
+    {
+      "file": "screenshots/iphone/05-study-a-word.png",
+      "width": 1206,
+      "height": 2622,
+      "bytes": 194988,
+      "sha256": "b8484e7f534226216024a46391a53b8fc1db0d33a767c810de9183bf7a9ee208"
+    },
+    {
+      "file": "raw/iphone/06-your-reading-comfort.png",
+      "width": 1206,
+      "height": 2622,
+      "bytes": 115476,
+      "sha256": "f3b025d97ee09796dc57b6ca2e9490f2a825ef4f3a3883ec1805cb3f12a6c616"
+    },
+    {
+      "file": "screenshots/iphone/06-your-reading-comfort.png",
+      "width": 1206,
+      "height": 2622,
+      "bytes": 239678,
+      "sha256": "4cb8608c77003e8f726cba5c9e314f830961063454a537643d3d4d08321da9ed"
+    },
+    {
+      "file": "raw/iphone-large/01-a-clear-next-step.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 115716,
+      "sha256": "b96bb6e123f976cf5c1abf5383524cd27ae9844282bfca042c7df18c75c61b63"
+    },
+    {
+      "file": "screenshots/iphone-large/01-a-clear-next-step.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 217069,
+      "sha256": "e756e0214bf543cbf5a6df839d19d294c965b0918fa22d9bfa527eb6e41ffedf"
+    },
+    {
+      "file": "raw/iphone-large/02-follow-a-learning-path.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 195368,
+      "sha256": "44788715dc22407ea822d35d8affcca2e51b9e2fb426a5e486c6305dcfb302d7"
+    },
+    {
+      "file": "screenshots/iphone-large/02-follow-a-learning-path.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 367815,
+      "sha256": "00d2e5e63c5596493aeb5f28cfb86dec358cd414447fbec41a55d0a0670c0f9c"
+    },
+    {
+      "file": "raw/iphone-large/03-put-ideas-into-practice.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 135587,
+      "sha256": "3c21fc3df392f0c923430c6e1b7d79965b64a35358c5dd09e96780f4f9ee6b6f"
+    },
+    {
+      "file": "screenshots/iphone-large/03-put-ideas-into-practice.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 246613,
+      "sha256": "1978ad491ff18f71ea0443538ff4544d281e45f2dc0985424e33188e0dca2dd5"
+    },
+    {
+      "file": "raw/iphone-large/04-read-in-context.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 127836,
+      "sha256": "e2582ea986435c3490a7494fb899acd9cbc02c16db2406dd83ab9c4bfc9d2342"
+    },
+    {
+      "file": "screenshots/iphone-large/04-read-in-context.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 246842,
+      "sha256": "fb8fc0632a643171819400f5254326ee8ad4e4883d4c383ee46b51f85889e5d6"
+    },
+    {
+      "file": "raw/iphone-large/05-study-a-word.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 127914,
+      "sha256": "b2ab56e8e2faa43fa1dcabb256690c5a603ab11efcf011e9a957da8173f506e8"
+    },
+    {
+      "file": "screenshots/iphone-large/05-study-a-word.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 216497,
+      "sha256": "56a619aef021c680b5b2702db39b7cef64d6d56f927eecb08d3b1fbdafab520a"
+    },
+    {
+      "file": "raw/iphone-large/06-your-reading-comfort.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 117660,
+      "sha256": "94aebe05453cb2acdabe52687f2221e30015835182bfc74468490ea0de5403af"
+    },
+    {
+      "file": "screenshots/iphone-large/06-your-reading-comfort.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 247958,
+      "sha256": "d74de9376abd4245a371da83a176b31e3dd134edf1f9c1ab2daaf9dc67853858"
+    },
+    {
+      "file": "raw/ipad/01-a-clear-next-step.png",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 86839,
+      "sha256": "284bbefece38efc676b706b5740a193378654358cc6ad0ec3e6770987c4e2e0f"
+    },
+    {
+      "file": "screenshots/ipad/01-a-clear-next-step.png",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 195790,
+      "sha256": "4e65485c1cbf198e8a3157ae4ea20af63ed6b18b7f851d78860e638b5bdab4d3"
+    },
+    {
+      "file": "raw/ipad/02-follow-a-learning-path.png",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 190328,
+      "sha256": "50f586e754cf06411ace82ae3069fd516597fc96ce77fb6a2ea16714990c88a5"
+    },
+    {
+      "file": "screenshots/ipad/02-follow-a-learning-path.png",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 385297,
+      "sha256": "12795c48dc7a9c597ab6f15a83a973befe6ce6adf32a23d4868d4731f28d8d51"
+    },
+    {
+      "file": "raw/ipad/03-put-ideas-into-practice.png",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 108379,
+      "sha256": "8195c18b33b4bd221d06a036b3a17ad5ab96d41239e8cb7623bc2ba7ce514a3d"
+    },
+    {
+      "file": "screenshots/ipad/03-put-ideas-into-practice.png",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 215645,
+      "sha256": "a3cb721058e2bc3074f1cec91b961ee5bed445836f064415cc6b6702286f39d0"
+    },
+    {
+      "file": "raw/ipad/04-read-in-context.png",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 137083,
+      "sha256": "0ef93eaf675bc1e095b93af65a87e8d91086b4da84b1be580b38dda7a879ca97"
+    },
+    {
+      "file": "screenshots/ipad/04-read-in-context.png",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 272023,
+      "sha256": "4f2a39d6c5bcd8b51eb95007a4a589b6b166457dfbe07b9febb78a2c5a41ad5e"
+    },
+    {
+      "file": "raw/ipad/05-study-a-word.png",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 354115,
+      "sha256": "bf7f112078a63077c551fa1b57b2ccc7a643b43254788deaf9192ccb21535756"
+    },
+    {
+      "file": "screenshots/ipad/05-study-a-word.png",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 384549,
+      "sha256": "8c4de6553c8224073adc4a6be914808055966d13c7019cccf222c6ffdaabe24b"
+    },
+    {
+      "file": "raw/ipad/06-your-reading-comfort.png",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 90695,
+      "sha256": "8c268d64725b7993bbd94203442e9f7219dc726f1762e513afae19ee1a5a4154"
+    },
+    {
+      "file": "screenshots/ipad/06-your-reading-comfort.png",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 217989,
+      "sha256": "3b8c94620374c028e0a01e71507892efc3232005bb80a5f929a4d6f025c7d1be"
+    },
+    {
+      "file": "raw/android-phone/01-a-clear-next-step.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 85442,
+      "sha256": "d070ffb95128a88ad83aba05a014abce688d2dbba427941d739f6c580027fa8d"
+    },
+    {
+      "file": "screenshots/android-phone/01-a-clear-next-step.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 170889,
+      "sha256": "34f385d4127d5c2f43e3cbd3f742c969a1d666ecfd76e9612bb33c64a2ea2690"
+    },
+    {
+      "file": "raw/android-phone/02-follow-a-learning-path.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 109623,
+      "sha256": "512430ca4ea35e93740a521e2a52e84a20b75e0faf487a2d40445d64c5b0a454"
+    },
+    {
+      "file": "screenshots/android-phone/02-follow-a-learning-path.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 225231,
+      "sha256": "94c25ba0bfb675bf131a2647e77472b59d32f48b761da9bfa830c484154e7742"
+    },
+    {
+      "file": "raw/android-phone/03-put-ideas-into-practice.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 96146,
+      "sha256": "5adc6a3f734489d704795095c26b50ca5b91eb90d4ca4fb7ade2a464d2b90434"
+    },
+    {
+      "file": "screenshots/android-phone/03-put-ideas-into-practice.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 172252,
+      "sha256": "1704692a02510e49352175ad7170bdaf9501a70ee870028e9da699ef31495085"
+    },
+    {
+      "file": "raw/android-phone/04-read-in-context.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 85155,
+      "sha256": "3354a5e69d47479492dce04aa55828ef53db18229aa842f02a0c9e06b215c5aa"
+    },
+    {
+      "file": "screenshots/android-phone/04-read-in-context.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 170396,
+      "sha256": "1043a3a04c96e1a69fe0db412dc0f44090ee39f19a1d79f34975763db1b43da8"
+    },
+    {
+      "file": "raw/android-phone/05-study-a-word.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 87585,
+      "sha256": "cada99e4ee124c5eb454c592633bb3f446ae385d65c60955d83a10e7692a810a"
+    },
+    {
+      "file": "screenshots/android-phone/05-study-a-word.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 152696,
+      "sha256": "6a2d1c4f51bed4c3a1e2242535946d418d1a2e611a65dccea8583ac8c8cea097"
+    },
+    {
+      "file": "raw/android-phone/06-your-reading-comfort.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 79982,
+      "sha256": "baa560fe83a1e7f705e39d29afca0784ebf45113066bd5d90060068676322ed1"
+    },
+    {
+      "file": "screenshots/android-phone/06-your-reading-comfort.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 180911,
+      "sha256": "6b696bc943a42eb09e6c1b9e98f27a02e80f10a617087256ceeaf0673a69df9a"
+    },
+    {
+      "file": "screenshots/android-tablet-7/01-a-clear-next-step.png",
+      "width": 1296,
+      "height": 2304,
+      "bytes": 73434,
+      "sha256": "427ce670915322b89037632d1a47b77bada234ab1f93e84ac55871aea5930209"
+    },
+    {
+      "file": "screenshots/android-tablet-7/02-follow-a-learning-path.png",
+      "width": 1296,
+      "height": 2304,
+      "bytes": 148504,
+      "sha256": "c1edd330a406e75756cb0cde4dddb4c599ed0ade42c5732857fde5764c52c26d"
+    },
+    {
+      "file": "screenshots/android-tablet-7/03-put-ideas-into-practice.png",
+      "width": 1296,
+      "height": 2304,
+      "bytes": 92744,
+      "sha256": "2653bcff76c5a00458bd96ecdea806e64e1b8b80f76b101a43ead9c5e46d4dbb"
+    },
+    {
+      "file": "screenshots/android-tablet-7/04-read-in-context.png",
+      "width": 1296,
+      "height": 2304,
+      "bytes": 98120,
+      "sha256": "7c5145c4ac3266950e85a1f97d26283dec50b94fed46b5073775498f50188ecd"
+    },
+    {
+      "file": "screenshots/android-tablet-7/05-study-a-word.png",
+      "width": 1296,
+      "height": 2304,
+      "bytes": 165417,
+      "sha256": "65466fcf9064a835b7416e4a60da97890a2a515f6195a285e7eac5b1b5c71c55"
+    },
+    {
+      "file": "screenshots/android-tablet-7/06-your-reading-comfort.png",
+      "width": 1296,
+      "height": 2304,
+      "bytes": 77233,
+      "sha256": "de42dd165f02df0800fdb2a5144fc4081411d2c6d086fb46a8e08588d2f0b4d7"
+    },
+    {
+      "file": "screenshots/android-tablet/01-a-clear-next-step.png",
+      "width": 1620,
+      "height": 2880,
+      "bytes": 82137,
+      "sha256": "a8a5724a6d3745582755a968ec15d85044e105b31409a6c80a5c928b20f3e144"
+    },
+    {
+      "file": "screenshots/android-tablet/02-follow-a-learning-path.png",
+      "width": 1620,
+      "height": 2880,
+      "bytes": 188433,
+      "sha256": "e45c97083f378a92dd807665935219d82b86f0179f6aeabb34123d3a0f6912d4"
+    },
+    {
+      "file": "screenshots/android-tablet/03-put-ideas-into-practice.png",
+      "width": 1620,
+      "height": 2880,
+      "bytes": 102037,
+      "sha256": "2ebf363e41e6460340e5376cb6ccea3028696eb7323709f2d8cf7781be8e38c3"
+    },
+    {
+      "file": "screenshots/android-tablet/04-read-in-context.png",
+      "width": 1620,
+      "height": 2880,
+      "bytes": 138013,
+      "sha256": "ff37f27bb1ae64892c013cc8d3d512eb30d37de70240379b98d3aec286ab5dc6"
+    },
+    {
+      "file": "screenshots/android-tablet/05-study-a-word.png",
+      "width": 1620,
+      "height": 2880,
+      "bytes": 323295,
+      "sha256": "bf4c28d2105b1704318e90ccf5a18a6343d10e11cacdb0b6817563c61aef44c0"
+    },
+    {
+      "file": "screenshots/android-tablet/06-your-reading-comfort.png",
+      "width": 1620,
+      "height": 2880,
+      "bytes": 84903,
+      "sha256": "7e002d7b78339459f615ac995c5f6c4864fb13e3029da22b1b5fb6d18b9686b3"
+    },
+    {
+      "file": "review/01-a-clear-next-step.png",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 36877,
+      "sha256": "89a4a2475b6d0bfb500b568e00ff306c928951647654cb114f8e2ae68de2c3d6"
+    },
+    {
+      "file": "review/04-read-in-context.png",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 43320,
+      "sha256": "6627a95a9c4968812da22f43d681237cf1dca5accda35cf08633ce9c5ca93095"
+    },
+    {
+      "file": "google-play/feature-graphic.png",
+      "width": 1024,
+      "height": 500,
+      "bytes": 38053,
+      "sha256": "cbcb190f91f02efd2c1960ccb40c21d0c8f82a6b63c60091d988e5a2f43bdcb4"
+    },
+    {
+      "file": "contact-sheet.jpg",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 279035,
+      "sha256": "95f4377b6e1565e7fb42d8c5072f138521ad33b874f0ae85649fc2c4b911a541"
+    }
+  ],
+  "verifiedReadingCount": 100,
+  "captureEnvironment": {
+    "mode": "production-bundle",
+    "description": "Production-bundle browser preview (hashed /assets/ JavaScript, no Vite development markers); not a native capture",
+    "evidence": [
+      "/assets/index-F_fXh1I0.js",
+      "/assets/vendor-BYu0TnIp.js"
+    ]
+  },
+  "previewMode": "Production-bundle browser preview (hashed /assets/ JavaScript, no Vite development markers); not a native capture"
+}

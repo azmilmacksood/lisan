@@ -1,0 +1,156 @@
+name: Build Lisan iOS App
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lisan-ios-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+        working-directory: lisan-app
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lisan-app/package-lock.json
+
+      - name: Record hosted Xcode and simulator SDK
+        run: |
+          mkdir -p native-build
+          {
+            xcode-select --print-path
+            xcodebuild -version
+            xcrun --sdk iphonesimulator --show-sdk-version
+            uname -m
+          } | tee native-build/xcode-environment.txt
+
+      - name: Install dependencies and check web app
+        run: |
+          npm ci
+          npm test
+          npm run lint
+          npm run build
+
+      - name: Sync bundled web assets and Lisan artwork
+        run: |
+          npx --no-install cap sync ios
+          npm run native:assets
+          plutil -lint ios/App/App/Info.plist ios/App/App.xcodeproj/project.pbxproj
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { readFileSync } from 'node:fs'
+          const config = JSON.parse(readFileSync('ios/App/App/capacitor.config.json', 'utf8'))
+          assert.equal(config.appId, 'com.alqari.lisan')
+          assert.equal(config.appName, 'Lisan')
+          assert.equal(config.webDir, 'dist')
+          assert.equal(config.server?.url, undefined, 'Native builds must not load a remote preview')
+          const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')
+          const identifiers = [...project.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)]
+          assert.equal(identifiers.length, 2)
+          for (const [, identifier] of identifiers) assert.equal(identifier, 'com.alqari.lisan')
+          const swift = readFileSync('ios/App/CapApp-SPM/Package.swift', 'utf8')
+          assert.doesNotMatch(swift, /path: "[^"]*\\/, 'Swift package paths must use macOS separators')
+          JS
+
+      - name: Resolve Capacitor Swift packages
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project ios/App/App.xcodeproj -scheme App \
+            -clonedSourcePackagesDirPath native-build/SourcePackages \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee native-build/package-resolution.log
+
+      - name: Build unsigned iOS Simulator app
+        run: |
+          xcodebuild build \
+            -project ios/App/App.xcodeproj -scheme App \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath native-build/DerivedData \
+            -clonedSourcePackagesDirPath native-build/SourcePackages \
+            -configuration Debug \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee native-build/xcodebuild.log
+
+      - name: Verify simulator app identity, artwork and bundled web assets
+        run: |
+          APP=native-build/DerivedData/Build/Products/Debug-iphonesimulator/App.app
+          xcrun assetutil --info "$APP/Assets.car" > native-build/compiled-assets.json
+          plutil -convert xml1 -o native-build/built-info.plist "$APP/Info.plist"
+          python3 <<'PY'
+          import json, pathlib, plistlib
+          app = pathlib.Path("native-build/DerivedData/Build/Products/Debug-iphonesimulator/App.app")
+          with (app / "Info.plist").open("rb") as file:
+              info = plistlib.load(file)
+          assert info["CFBundleIdentifier"] == "com.alqari.lisan", "Wrong bundle identifier"
+          assert info["CFBundleDisplayName"] == "Lisan", "Wrong installed-app name"
+          assert info["CFBundleSupportedPlatforms"] == ["iPhoneSimulator"], "Not a simulator app"
+          assert set(info["UIDeviceFamily"]) == {1, 2}, "iPhone/iPad support missing"
+          assert info["UILaunchStoryboardName"] == "LaunchScreen"
+          assert any(path.is_dir() for path in [app / "LaunchScreen.storyboardc", *app.glob("*.lproj/LaunchScreen.storyboardc")])
+          assets = json.loads(pathlib.Path("native-build/compiled-assets.json").read_text())
+          names = {asset.get("Name", "") for asset in assets}
+          assert "Splash" in names, "Branded splash missing"
+          assert any(name.startswith("AppIcon") for name in names), "App icon missing"
+          config = json.loads((app / "capacitor.config.json").read_text())
+          assert config["appId"] == "com.alqari.lisan"
+          assert config["appName"] == "Lisan"
+          assert not config.get("server", {}).get("url")
+          index = (app / "public/index.html").read_text()
+          assert 'data-app="lisan-al-qari"' in index
+          assert "/@vite/client" not in index and "/src/main.tsx" not in index
+          assert (app / "public/TEXT-NOTICE.txt").is_file(), "Source notice missing"
+          pathlib.Path("native-build/artifact-scope.txt").write_text(
+              "Lisan / com.alqari.lisan\n"
+              "Unsigned iOS Simulator App.app ZIP, built on GitHub-hosted macOS with signing disabled.\n"
+              "Not an IPA, device build, TestFlight upload, or App Store submission.\n"
+              "No Apple account, provisioning profile or publisher certificate used.\n"
+              "Build/package inspection only: simulator launch and native screenshots not performed.\n"
+          )
+          print("Verified simulator build:", info.get("DTSDKName"), info.get("MinimumOSVersion"))
+          PY
+          ditto -c -k --sequesterRsrc --keepParent "$APP" native-build/Lisan-simulator.zip
+          (cd native-build && shasum -a 256 Lisan-simulator.zip > Lisan-simulator.zip.sha256)
+          {
+            echo "### Lisan iOS native build"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Artifact: lisan-ios-simulator (Lisan-simulator.zip and SHA-256)."
+            echo "- Simulator bundle identity, iPhone/iPad families, icon/splash and production web assets verified."
+            echo "- Signing disabled; no Apple account, profile, store upload or simulator execution."
+            echo "- This is not a signed device IPA or a store-ready binary."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload unsigned simulator app ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: lisan-ios-simulator
+          path: |
+            lisan-app/native-build/Lisan-simulator.zip
+            lisan-app/native-build/Lisan-simulator.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload iOS build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lisan-ios-build-report
+          path: |
+            lisan-app/native-build/*.txt
+            lisan-app/native-build/*.log
+            lisan-app/native-build/*.json
+            lisan-app/native-build/*.plist
+          if-no-files-found: warn
+          retention-days: 14

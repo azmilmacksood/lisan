@@ -51,6 +51,8 @@ The topic inventory and sequence were compared with:
 
 The comparison exposed gaps in the initial 40-lesson draft. Sixteen dedicated lessons were added, including secondary signs, the five nouns/diptotes, deputy subject, two-object verbs, badal, further accusatives, all six conventional Form I vowel pairs, derived conjugation, weak-family transformations, quadriliterals, and quality/elative recognition. Prerequisites were placed before dependent lessons rather than appending all additions at the end.
 
+The release review then examined every item in all 56 lessons: titles/goals, 168 example explanations and their Arabic/English/notes, cautions, 56 final readings and all 280 prompts, alternatives, keys and feedback. [The per-lesson audit ledger](release/lesson-review.json) records each outcome. Corrections in 26 lessons address untaught terminology, ambiguous agreement choices, missing prerequisite explanations, lexical clarity, suffix segmentation and Arabic form-family labels. This was an editorial review, not merely an automated inventory check.
+
 `src/data/alignment.ts` records the topic-to-lesson map and prerequisite edges; tests reject missing lesson mappings and backward prerequisites in the single path. Curriculum/build commentary stays in this documentation rather than interrupting the learner interface.
 
 This is **documented topic/sequence alignment**, not institutional endorsement, a scholarly certification, or proof of mastery. It is not a full reproduction of any classical textbook. All teaching prose and exercises are original. Further study is required for broad vocabulary, the full number system, exhaustive weak/doubly weak paradigms, detailed ilal/ibdal, advanced derivation and government, rhetoric, listening, and free writing. Representative short checks are not equivalent to teacher-assessed unseen reading.
@@ -128,13 +130,21 @@ npx cap open ios
 
 The bundle ID is `com.alqari.lisan`. Native display names are `Lisan`. `assets/lisan-icon.png` is the generated master; `scripts/native-assets.mjs` produces web/maskable icons, Android normal/round/adaptive launcher assets, iOS 1024px artwork, and all scaffold splash sizes. The master contains Arabic lettering, not an English book logo.
 
-Scaffold generation and Capacitor synchronization are not signed-binary builds. Android needs a compatible JDK/Android SDK; iOS compilation/signing requires macOS and Xcode. No signing credentials, store upload, or native release are included.
+Separate manual GitHub workflows compile an installable Android debug APK, an unsigned release AAB, and an unsigned iOS simulator app ZIP. [The native build guide](app-store/native-build.md) lists dispatch commands, artifacts and installation scope. Capacitor synchronization alone does not compile native binaries. Publisher signing and store submission are separate.
+
+## Store material
+
+[`app-store/`](app-store/README.md) contains the Bidayah-style publishing pack: 36 screenshot compositions across six phone/tablet sizes, 24 unframed alternatives, two desktop review captures, Apple/Play icons, a feature graphic, listing exports and privacy/support drafts. Captures use the final production web bundle; they are not installed-native-device certification. Native signing and publisher-owned policy/contact details remain submission requirements.
+
+Use `npm run store:assets` with `LISAN_PREVIEW_URL` pointing to a local production preview, and `npm run store:check` for read-only dimensions/hash/copy/provenance validation. The checker refuses development captures. No generated screenshot invents progress, results or reviews.
 
 ## Separate Azure publication
 
-**Publication is blocked in this session:** Azure CLI/subscription authorization is unavailable and the repository has no `LISAN_AZURE_STATIC_WEB_APPS_API_TOKEN`. Other apps' tokens must not be used. No live Lisan URL has been verified.
+**Live:** https://calm-island-08c5bdb03.8.azurestaticapps.net
 
-When an authorized owner is available:
+The initial shell deployment on 21 December 2026 provisioned the separate `rg-lisan-alqari` resource group and `lisan-alqari` **Free** Static Web App. HTTP 200 and `data-app="lisan-al-qari"` were verified before using this URL. No other application's deployment token was reused.
+
+For an authorized initial deployment or recovery:
 
 1. Install Azure CLI and sign in locally with `az login`. Confirm the intended subscription using `az account list --output table`. Do not paste credentials or deployment tokens into chat.
 2. From this app directory, run the guarded script with the actual intended subscription ID:
@@ -160,6 +170,8 @@ When an authorized owner is available:
    } finally { $token = $null }
    ```
 
-4. Once these changes are integrated into `main`, `.github/workflows/deploy-lisan-app.yml` builds/tests on Lisan changes and publishes only from `main`. PRs validate but do not deploy. The workflow can be run manually from `main` and verifies the returned site marker. It does not provision Azure resources, alter other apps, or change DNS.
+4. Configure repository variable `LISAN_STATIC_WEB_APP_URL` from that site's actual default hostname. This and the Lisan-only deployment secret are already configured for the live site above.
 
-The script's PowerShell syntax can be checked locally without Azure, but provisioning/upload behaviour still requires a real authorized subscription. Do not equate deploy-ready configuration with an actual publication.
+5. `.github/workflows/deploy-lisan-app.yml` builds/tests Lisan changes and publishes only from `main` using pinned SWA CLI 2.1.0, the version verified in the initial shell upload. PRs validate without deployment. A manual run is also supported. The workflow checks the configured public URL for the Lisan marker; it does not provision resources, alter other apps or change DNS.
+
+Deployment still requires a valid authorized subscription/token. Store submission is separate from this verified web publication.

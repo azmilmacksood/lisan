@@ -1,0 +1,149 @@
+name: Build Lisan Android App
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lisan-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: lisan-app
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lisan-app/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install dependencies and check web app
+        run: |
+          npm ci
+          npm test
+          npm run lint
+          npm run build
+
+      - name: Sync bundled web assets and Lisan artwork
+        run: |
+          npx --no-install cap sync android
+          npm run native:assets
+          mkdir -p native-build
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { readFileSync } from 'node:fs'
+          const config = JSON.parse(readFileSync('android/app/src/main/assets/capacitor.config.json', 'utf8'))
+          assert.equal(config.appId, 'com.alqari.lisan')
+          assert.equal(config.appName, 'Lisan')
+          assert.equal(config.webDir, 'dist')
+          assert.equal(config.server?.url, undefined, 'Native builds must not load a remote preview')
+          assert.equal(config.android?.allowMixedContent, false)
+          const gradle = readFileSync('android/app/build.gradle', 'utf8')
+          assert.match(gradle, /applicationId "com\.alqari\.lisan"/)
+          assert.doesNotMatch(gradle, /signingConfig\s+signingConfigs\.debug/, 'Release AAB must not use debug signing')
+          assert.match(readFileSync('android/app/src/main/res/values/strings.xml', 'utf8'), /name="app_name">Lisan</)
+          JS
+
+      - name: Build debug APK and unsigned release AAB
+        working-directory: lisan-app/android
+        run: |
+          bash ./gradlew --no-daemon assembleDebug bundleRelease \
+            2>&1 | tee ../native-build/gradle-build.log
+
+      - name: Verify native artifacts and packaged web identity
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$APK" > native-build/apk-badging.txt
+          grep -Fq "package: name='com.alqari.lisan'" native-build/apk-badging.txt
+          grep -Fq "application-label:'Lisan'" native-build/apk-badging.txt
+          grep -Fq "launchable-activity: name='com.alqari.lisan.MainActivity'" native-build/apk-badging.txt
+          grep -Eq "^application-icon-[0-9]+:'.+'" native-build/apk-badging.txt
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" \
+            > native-build/debug-apk-signature.txt
+          python3 <<'PY'
+          import json, pathlib, zipfile
+          for filename, prefix in [
+              ("android/app/build/outputs/apk/debug/app-debug.apk", ""),
+              ("android/app/build/outputs/bundle/release/app-release.aab", "base/"),
+          ]:
+              with zipfile.ZipFile(filename) as archive:
+                  assert archive.testzip() is None, f"Corrupt archive: {filename}"
+                  config = json.loads(archive.read(prefix + "assets/capacitor.config.json"))
+                  assert config["appId"] == "com.alqari.lisan", filename
+                  assert config["appName"] == "Lisan", filename
+                  assert not config.get("server", {}).get("url"), filename
+                  index = archive.read(prefix + "assets/public/index.html").decode()
+                  assert 'data-app="lisan-al-qari"' in index, filename
+                  assert "/@vite/client" not in index and "/src/main.tsx" not in index, filename
+                  assert "assets/public/TEXT-NOTICE.txt" in {name.removeprefix(prefix) for name in archive.namelist()}, filename
+                  if filename.endswith(".aab"):
+                      signatures = [name for name in archive.namelist()
+                                    if name.upper().startswith("META-INF/")
+                                    and name.upper().endswith((".SF", ".RSA", ".DSA", ".EC"))]
+                      assert not signatures, f"Release AAB unexpectedly signed: {signatures}"
+              print("Verified", filename)
+          pathlib.Path("native-build/artifact-scope.txt").write_text(
+              "Lisan / com.alqari.lisan\n"
+              "APK: installable debug build, signed only with the CI-generated Android debug key.\n"
+              "AAB: unsigned release-configuration build; not installable directly or ready for Play submission.\n"
+              "No publisher signing secrets, store upload, or installed-device testing.\n"
+          )
+          PY
+          sha256sum "$APK" "$AAB" > native-build/SHA256SUMS.txt
+          {
+            echo "### Lisan Android native build"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Installable debug APK: lisan-debug-apk (CI debug key only)."
+            echo "- Unsigned release AAB: lisan-unsigned-release-aab (not Play-ready)."
+            echo "- Identity, launcher, APK signature and bundled production web assets verified."
+            echo "- No publisher credentials, store upload or device/emulator execution."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload installable debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: lisan-debug-apk
+          path: lisan-app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload unsigned release AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: lisan-unsigned-release-aab
+          path: lisan-app/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Android build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lisan-android-build-report
+          path: lisan-app/native-build/
+          if-no-files-found: warn
+          retention-days: 14

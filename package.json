@@ -8,12 +8,14 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "lint": "eslint .",
-    "test": "node --test scripts/*.test.ts && node scripts/verify-readings-extended.mjs",
+    "test": "node --test scripts/*.test.ts scripts/*.test.mjs && node scripts/verify-readings-extended.mjs",
     "test:e2e": "npm run build && playwright test",
     "sources:verify": "node scripts/fetch-quran.mjs --check",
     "sources:verify:readings": "node scripts/verify-readings-extended.mjs --remote",
     "native:assets": "node scripts/native-assets.mjs",
-    "native:sync": "npm run build && cap sync && npm run native:assets"
+    "native:sync": "npm run build && cap sync && npm run native:assets",
+    "store:assets": "node scripts/generate-store-assets.mjs --require-production",
+    "store:check": "node scripts/generate-store-assets.mjs --check --require-production"
   },
   "dependencies": {
     "@capacitor/android": "8.3.3",

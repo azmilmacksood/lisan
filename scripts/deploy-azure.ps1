@@ -61,7 +61,7 @@ try {
     $previous = [Environment]::GetEnvironmentVariable('SWA_CLI_DEPLOYMENT_TOKEN')
     try {
         $env:SWA_CLI_DEPLOYMENT_TOKEN = $token.Trim()
-        & $npx --yes '@azure/static-web-apps-cli@2' deploy '.\dist' --env production
+        & $npx --yes '@azure/static-web-apps-cli@2.1.0' deploy '.\dist' --env production
         if ($LASTEXITCODE -ne 0) { throw 'Upload failed or could not be confirmed. Inspect the Azure site before retrying.' }
     } finally {
         [Environment]::SetEnvironmentVariable('SWA_CLI_DEPLOYMENT_TOKEN', $previous)

@@ -97,9 +97,10 @@ test('Learn and Practice retain tashkeel while Read and check follows the readin
 })
 
 test('case terminology includes its vowelled Arabic name in questions and choices', async ({ page }) => {
-  await page.goto('/#lesson/n02/practice')
-  await expect(page.getByRole('heading', { name: /Choose “the mosque” in the nominative.*(?:مَرْفُوعٌ|الرَّفْعُ)/ })).toBeVisible()
-  await expect(page.locator('h3 .grammar-term')).toHaveAttribute('lang', 'ar')
+  await page.goto('/#lesson/n05/practice')
+  await expect(page.getByRole('heading', { name: /what is the case.*إِعْرَابٌ/ })).toBeVisible()
+  await expect(page.locator('h3 .grammar-term').first()).toHaveAttribute('lang', 'ar')
+  await expect(page.locator('.answer span')).toHaveText(['Nominative [رَفْعٌ]', 'Accusative [نَصْبٌ]', 'Genitive [جَرٌّ]'])
   await page.goto('/#read/hadith-foundations')
   await page.locator('.reading-check > summary').click()
   await expect(page.locator('.answer span')).toHaveText(['Nominative (الرَّفْعُ)', 'Accusative (النَّصْبُ)', 'Genitive (الجَرُّ)'])

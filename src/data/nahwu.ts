@@ -32,7 +32,7 @@ const foundations: Lesson[] = [
     caution: 'Do not combine ال and tanwin on the same noun. A proper name with tanwin is not automatically indefinite.',
     reading: { ar: 'هَذَا كِتَابٌ وَالْكِتَابُ مُفِيدٌ', en: 'This is a book, and the book is useful.' },
     tasks: [
-      choice('Choose “the mosque” in the nominative [مَرْفُوعٌ].', ['مَسْجِدٌ', 'الْمَسْجِدُ', 'الْمَسْجِدٌ'], 1, 'The article and tanwin do not combine.'),
+      choice('Choose the correctly written form meaning “the mosque”.', ['مَسْجِدٌ', 'الْمَسْجِدُ', 'الْمَسْجِدٌ'], 1, 'The article makes this common noun definite; the article and tanwin do not combine.'),
       word('Select the indefinite [نَكِرَةٌ] common noun [اِسْمُ جِنْسٍ].', 'هُوَ طَالِبٌ فِي الْمَسْجِدِ', 1, 'طَالِبٌ is indefinite; هُوَ and الْمَسْجِدِ are definite.'),
       write('Make كِتَابٌ definite [مَعْرِفَةٌ] (vowel marks optional).', ['الكتاب'], 'Add the definite article and remove tanwin: الْكِتَابُ.'),
       word('Select the first definite [مَعْرِفَةٌ] common noun [اِسْمُ جِنْسٍ] in the reading.', 'هَذَا كِتَابٌ وَالْكِتَابُ مُفِيدٌ', 2, 'وَ is attached to الْكِتَابُ, the definite common noun. هَذَا is a demonstrative.'),
@@ -53,7 +53,7 @@ const foundations: Lesson[] = [
       choice('What number is مُعَلِّمَانِ?', ['Singular [مُفْرَدٌ]', 'Dual [مُثَنًّى]', 'Plural [جَمْعٌ]'], 1, 'ـانِ marks the nominative dual here.'),
       choice('Choose a sound feminine plural [جَمْعُ مُؤَنَّثٍ سَالِمٌ].', ['مُسْلِمَاتٌ', 'كُتُبٌ', 'مُسْلِمَانِ'], 0, 'مُسْلِمَاتٌ uses ـات; كُتُبٌ is broken and مُسْلِمَانِ dual.'),
       word('Select the broken plural [جَمْعُ تَكْسِيرٍ].', 'هَذِهِ كُتُبٌ مُفِيدَةٌ', 1, 'كُتُبٌ is the broken plural of كِتَابٌ.'),
-      word('Select the dual [مُثَنًّى] topic [مُبْتَدَأٌ] in the reading.', 'الطَّالِبَتَانِ مُجْتَهِدَتَانِ وَالْكُتُبُ جَدِيدَةٌ', 0, 'الطَّالِبَتَانِ means “the two female students”.'),
+      word('Select the dual [مُثَنًّى] expression meaning “the two female students” in the reading.', 'الطَّالِبَتَانِ مُجْتَهِدَتَانِ وَالْكُتُبُ جَدِيدَةٌ', 0, 'الطَّالِبَتَانِ means “the two female students”.'),
       choice('Why is جَدِيدَةٌ feminine singular [مُؤَنَّثٌ مُفْرَدٌ]?', ['It describes a nonhuman plural [جَمْعُ غَيْرِ الْعَاقِلِ]', 'Books are grammatically dual [مُثَنًّى]', 'All predicates [أَخْبَارٌ] are feminine [مُؤَنَّثٌ]'], 0, 'Nonhuman plurals commonly have feminine singular agreement.'),
     ],
   },
@@ -116,7 +116,7 @@ const foundations: Lesson[] = [
     goal: 'Read “the student’s book” as a two-part noun construction.',
     examples: [
       { explanation: 'An iḍāfa connects a first noun (muḍāf) to a second (muḍāf ilayh). The second noun is genitive; in this basic construction the first has neither article nor tanwin. A definite second noun identifies the whole phrase.', ar: 'بَابُ الْمَسْجِدِ', en: 'the door of the mosque', note: 'The second noun is genitive; the first has no article.' },
-      { explanation: 'The first noun still receives its case from the larger sentence. Here فِي makes “house” genitive, while “teacher” is genitive because it is the second part of the iḍāfa. The two genitives have different reasons.', ar: 'فِي بَيْتِ الْمُعَلِّمِ', en: 'in the teacher’s house', note: 'بَيْتِ is genitive after فِي and is also a muḍāf.' },
+      { explanation: 'The first noun still receives its case from the larger sentence. Here فِي makes “house” genitive, while “teacher” is genitive because it is the second part of the iḍāfa. The two genitives have different reasons. Iḍāfa can also form a chain: a middle noun can be both muḍāf and muḍāf ilayh.', ar: 'فِي بَيْتِ الْمُعَلِّمِ', en: 'in the teacher’s house', note: 'بَيْتِ is genitive after فِي and is also a muḍāf.' },
       { explanation: 'An indefinite second noun instead leaves the construction indefinite: this is a book belonging to a student, not an identified student’s book. Compare definite كِتَابُ الطَّالِبِ; a possessive pronoun also makes the phrase definite, as in كِتَابُهُ.', ar: 'كِتَابُ طَالِبٍ', en: 'a student’s book', note: 'An indefinite possessor gives an indefinite construction.' },
     ],
     caution: 'The first noun is not always nominative. Iḍāfa describes a relation, not the first noun’s case.',
@@ -177,7 +177,7 @@ const foundations: Lesson[] = [
     reading: { ar: 'حَضَرَ الْمُعَلِّمُ وَجَلَسَ الطُّلَّابُ', en: 'The teacher arrived, and the students sat.' },
     tasks: [
       word('Select the doer [فَاعِلٌ].', 'سَمِعَ الطَّالِبُ', 1, 'الطَّالِبُ is the nominative fāʿil.'),
-      choice('Choose the usual agreement in a verb-first sentence [جُمْلَةٌ فِعْلِيَّةٌ].', ['جَاءُوا الطُّلَّابُ', 'جَاءَ الطُّلَّابُ', 'جَاءَتْ الطُّلَّابُ'], 1, 'A preceding verb is singular with this explicit masculine plural subject.'),
+      choice('Choose the usual agreement in a verb-first sentence [جُمْلَةٌ فِعْلِيَّةٌ].', ['جَاءُوا الْمُعَلِّمُونَ', 'جَاءَ الْمُعَلِّمُونَ', 'جَاءَتْ الْمُعَلِّمُونَ'], 1, 'Before this explicit sound masculine plural subject, the verb is singular and masculine.'),
       choice('Who is the subject [فَاعِلٌ] of كَتَبْتُ?', ['I, expressed by ـتُ', 'An omitted book', 'The letter kāf [كَافٌ]'], 0, 'The suffix ـتُ is the first-person singular subject pronoun.'),
       word('Select the subject [فَاعِلٌ] of جَلَسَ in the reading.', 'حَضَرَ الْمُعَلِّمُ وَجَلَسَ الطُّلَّابُ', 3, 'الطُّلَّابُ is nominative and performs the sitting.'),
       choice('What does the reading say about the teacher?', ['He wrote', 'He arrived', 'He left'], 1, 'حَضَرَ الْمُعَلِّمُ means “The teacher arrived/was present”.'),
@@ -297,7 +297,7 @@ const foundations: Lesson[] = [
     examples: [
       { explanation: 'A coordinated noun normally follows the case of the noun it joins. Here Zayd is an accusative object, so Khalid is accusative too. وَ joins them without itself saying who was seen first.', ar: 'رَأَيْتُ زَيْدًا وَخَالِدًا', en: 'I saw Zayd and Khalid.', note: 'The coordinated noun follows the accusative object.' },
       { explanation: 'Conjunctions can also link actions. Unlike simple وَ, ثُمَّ commonly signals sequence with a gap; فَ often signals closely connected sequence. Read the example as reading followed by writing, while letting context determine the interval.', ar: 'قَرَأَ ثُمَّ كَتَبَ', en: 'He read, then wrote.', note: 'ثُمَّ marks sequence rather than simple addition.' },
-      { explanation: 'Emphasis follows a definite noun in case and carries a pronoun referring back to it. Here كُلَّهُ emphasizes the whole accusative book. Compare نَفْسُهُ in جَاءَ الْمُعَلِّمُ نَفْسُهُ (“the teacher himself came”), where the emphasized noun is nominative.', ar: 'قَرَأْتُ الْكِتَابَ كُلَّهُ', en: 'I read the whole book.', note: 'كُلَّ is accusative emphasis and ـهُ refers to the book.' },
+      { explanation: 'Semantic emphasis (تَوْكِيدٌ مَعْنَوِيٌّ) with كُلّ or نَفْس follows a definite noun in case and carries a pronoun referring back to it. Here كُلَّهُ emphasizes the whole accusative book. Compare نَفْسُهُ in جَاءَ الْمُعَلِّمُ نَفْسُهُ (“the teacher himself came”), where the emphasized noun is nominative.', ar: 'قَرَأْتُ الْكِتَابَ كُلَّهُ', en: 'I read the whole book.', note: 'كُلَّ is accusative emphasis and ـهُ refers to the book.' },
     ],
     caution: 'Do not infer “first … then” from every وَ.',
     reading: { ar: 'جَاءَ الْمُعَلِّمُ نَفْسُهُ وَالطَّالِبُ ثُمَّ بَدَأَ الدَّرْسُ', en: 'The teacher himself and the student came; then the lesson began.' },

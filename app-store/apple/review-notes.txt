@@ -1,0 +1,7 @@
+Lisan Al-Qari is an Arabic grammar and reading-study app. The installed display name is Lisan; the bundle/package identifier is com.alqari.lisan. No login, payment, subscription, microphone permission or demo credentials are required.
+
+From Home, open Start lesson. Lesson tabs are Learn, Practice, and Read & check. Learn opens the full learning path. Settings lets you switch to separate Nahwu/Sarf tracks. Read opens the 100-reading library. Open Al-Ikhlas, tap a word, and expand Sarf to inspect its prepared word-form/root notes. Source links open external websites. Review contains lessons added by the learning checks; an empty review list on first launch is expected.
+
+All word analyses are curated for the included readings. There is no runtime AI or arbitrary-text analyzer. Local progress records activity completion, not a proficiency or pronunciation certification. Settings provides reading preferences, reset confirmation, and source/licence links. No account-based synchronization or restore service is offered.
+
+Assess the actual submitted Capacitor build. The separate release-material package contains Chromium browser-rendered device previews, not native-device screenshots or evidence of installed-device testing.
