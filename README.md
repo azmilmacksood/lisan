@@ -140,7 +140,12 @@ Use `npm run store:assets` with `LISAN_PREVIEW_URL` pointing to a local producti
 
 ## Separate Azure publication
 
-**Live:** https://calm-island-08c5bdb03.8.azurestaticapps.net
+**Live:** https://lisan.alqari.no
+
+The Azure origin remains https://calm-island-08c5bdb03.8.azurestaticapps.net.
+The public subdomain uses a CNAME to that origin and an Azure Static Web Apps
+custom-domain binding with managed HTTPS. DNS alone is not sufficient: the
+hostname must also be bound to the `lisan-alqari` Azure site.
 
 The initial shell deployment on 21 December 2026 provisioned the separate `rg-lisan-alqari` resource group and `lisan-alqari` **Free** Static Web App. HTTP 200 and `data-app="lisan-al-qari"` were verified before using this URL. No other application's deployment token was reused.
 
