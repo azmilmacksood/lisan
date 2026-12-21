@@ -22,6 +22,7 @@ export interface Lesson {
 export interface Analysis {
   gloss: string
   grammar: string
+  grammarArabic: string
   morphology: string
   root: string | null
   lemma: string

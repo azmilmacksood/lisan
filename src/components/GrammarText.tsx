@@ -25,6 +25,10 @@ function arabicRuns(text: string) {
     /[\u0600-\u06ff]/.test(part) ? <bdi key={index} className="arabic grammar-term" lang="ar" dir="rtl">{part}</bdi> : part)
 }
 
+export function ArabicText({ text }: { text: string }) {
+  return arabicRuns(text)
+}
+
 export function GrammarText({ text }: { text: string }) {
   const parts = text.split(/\b(nominative|accusative|genitive|jussive)\b/gi)
   return parts.map((part, index) => {
@@ -36,6 +40,9 @@ export function GrammarText({ text }: { text: string }) {
 
 export function MorphologyText({ text }: { text: string }) {
   const description = text.replace(/\bForm (VIII|VII|III|VI|IV|IX|II|X|V|I)\b/g,
-    (label, form: string) => `${label} (${verbForms.get(form)})`)
-  return <GrammarText text={description} />
+    (label, form: string) => `${label}\n${verbForms.get(form)}\n`)
+  return <div className="morphology-description">{description.split('\n').map(line => line.trim()).filter(Boolean).map((line, index) =>
+    /^[\u0600-\u06ff\s·/]+$/.test(line)
+      ? <p key={index} className="arabic morphology-pattern" lang="ar" dir="rtl">{line}</p>
+      : <p key={index}><ArabicText text={line} /></p>)}</div>
 }

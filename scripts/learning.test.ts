@@ -9,8 +9,24 @@ import { curriculumMap, prerequisitePairs } from '../src/data/alignment.ts'
 import { answerTask, completeLesson, freshProgress, isCorrect, nextLesson, normalizeArabic, parseProgress } from '../src/lib/learning.ts'
 import { addStudent, freshClassroom, parseClassroom, updateActive } from '../src/lib/students.ts'
 import { readingWords } from '../src/lib/arabic.ts'
+import { a } from '../src/data/reading-helpers.ts'
 import quran from '../src/data/quran-text.json' with { type: 'json' }
 import simple from '../src/data/quran-simple.json' with { type: 'json' }
+
+test('all word analyses include authored Arabic iʿrāb without replacing the English explanation', () => {
+  const analyses = readings.flatMap(reading => reading.words)
+  assert.equal(analyses.length, 1792)
+  for (const analysis of analyses) {
+    assert.match(analysis.grammarArabic, /[\u0600-\u06ff]/u, analysis.grammar)
+    assert.doesNotMatch(analysis.grammarArabic, /[a-z]/iu, analysis.grammar)
+    assert.ok(analysis.grammar.trim())
+  }
+  const example = readings.find(reading => reading.id === 'c01')!.words[1]
+  for (const phrase of ['فعل ماض', 'واو الجماعة فاعل', 'في محل رفع خبر لكن']) {
+    assert.ok(normalizeArabic(example.grammarArabic).includes(normalizeArabic(phrase)), phrase)
+  }
+  assert.throws(() => a('test', 'Unknown authored analysis for coverage test', 'test', null, 'test'), /Missing authored Arabic analysis/)
+})
 
 test('every incremental lesson has distinct instruction, examples and a two-check final reading', () => {
   assert.equal(lessons.length, 56)

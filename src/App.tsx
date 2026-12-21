@@ -61,7 +61,7 @@ function LearnPage({ trackId, state, remember }: { trackId: string; state: Progr
   return <>
     <h1>{state.learningMode === 'single' ? 'Learning path' : 'Learning tracks'}</h1>
     {state.learningMode === 'separate' && <nav className="path-tabs" aria-label="Learning track">{tracks.map(track => <a key={track.id} href={`#learn/${track.id}`} aria-current={topic === track.id ? 'page' : undefined}>{track.title} <span className="arabic topic-arabic" lang="ar" dir="rtl">({track.arabic})</span></a>)}</nav>}
-    <div className="flex flex-wrap gap-4 items-center justify-between my-6"><p className="muted">{sequence.filter(lesson => state.completed.includes(lesson.id)).length} / {sequence.length} completed</p>
+    <div className="learning-toolbar flex flex-wrap gap-4 items-center justify-between my-6"><p className="muted">{sequence.filter(lesson => state.completed.includes(lesson.id)).length} / {sequence.length} completed</p>
       <SearchBox value={query} onChange={setQuery} label="Find a topic or Arabic term" /></div>
     {units.map(unit => <section key={unit} className="mb-8"><h2 className="unit-heading">{unit}</h2><div className="lesson-list">
       {filtered.filter(lesson => lesson.unit === unit).map(lesson => {
@@ -93,7 +93,8 @@ function LibraryPage({ state }: { state: Progress }) {
       <SearchBox value={query} onChange={setQuery} label="Find a passage or reference" /></div>
     <div className="collection-grid">{filtered.map(collection => {
       const done = collection.ids.filter(id => state.read.includes(id)).length
-      return <a className="collection-card" key={collection.id} href={`#read/${collection.id}`}><div className="flex justify-between gap-3"><span className="eyebrow">{collection.kind}</span><span className="text-sm muted">{done}/{collection.ids.length} checks</span></div>
+      const saved = kind === 'Saved' ? collection.ids.find(id => state.bookmarks.includes(id)) : undefined
+      return <a className="collection-card" key={collection.id} href={`#read/${collection.id}${saved ? `/${saved}` : ''}`}><div className="flex justify-between gap-3"><span className="eyebrow">{collection.kind}</span><span className="text-sm muted">{done}/{collection.ids.length} checks</span></div>
         <h2 className="mt-3">{collection.title}</h2><p className="text-sm muted mt-2">{collection.description}</p><span className="text-button mt-3">Read <ArrowRight size={16} /></span></a>
     })}</div>
     {!filtered.length && <div className="empty"><Library size={32} /><h2>{kind === 'Saved' ? 'No saved readings' : 'No matching readings'}</h2><button className="secondary mt-4" onClick={() => { setKind('All'); setQuery('') }}>Show all readings</button></div>}
@@ -198,7 +199,7 @@ function Experience({ learning }: { learning: Learning }) {
       {page === 'home' ? <HomePage state={state} remember={remember} />
         : page === 'learn' ? <LearnPage key={id} trackId={id} state={state} remember={remember} />
         : page === 'lesson' && currentLesson ? <LessonView key={id} lesson={currentLesson} stage={stage} state={state} update={update} remember={remember} />
-        : page === 'read' && collection ? <ReadingView key={id} collection={collection} state={state} update={update} />
+        : page === 'read' && collection && (!step || collection.ids.includes(step)) ? <ReadingView key={id} collection={collection} passageId={step} state={state} update={update} />
         : page === 'read' && !id ? <LibraryPage state={state} />
         : page === 'review' ? <ReviewPage state={state} update={update} remember={remember} />
         : page === 'guide' ? <GuidePage />

@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Bookmark, CheckCircle2, ExternalLink, Hand, X } 
 import { readings } from '../data/readings.ts'
 import { readingSegments, readingWords } from '../lib/arabic.ts'
 import { Activity } from './Activity.tsx'
-import { MorphologyText } from './GrammarText.tsx'
+import { ArabicText, MorphologyText } from './GrammarText.tsx'
 import type { Collection } from '../data/collections.ts'
 import type { Progress } from '../lib/learning.ts'
 import type { Reading } from '../data/types.ts'
@@ -17,27 +17,33 @@ export function ReadingControls({ state, update }: { state: Progress; update: (f
   </fieldset>
 }
 
-export function ReadingView({ collection, state, update }: { collection: Collection; state: Progress; update: (fn: (previous: Progress) => Progress) => void }) {
+export function ReadingView({ collection, passageId, state, update }: { collection: Collection; passageId?: string; state: Progress; update: (fn: (previous: Progress) => Progress) => void }) {
   const items = collection.ids.map(id => readings.find(reading => reading.id === id)!)
-  const [selected, setSelected] = useState<{ reading: Reading; index: number } | null>(null)
-  const [checkpoint, setCheckpoint] = useState(() => Math.max(0, items.findIndex(reading => !state.read.includes(reading.id))))
+  const [selection, setSelected] = useState<{ reading: Reading; index: number } | null>(null)
+  const [initialCheckpoint] = useState(() => Math.max(0, items.findIndex(reading => !state.read.includes(reading.id))))
+  const requested = items.findIndex(reading => reading.id === passageId)
+  const checkpoint = requested >= 0 ? requested : initialCheckpoint
   const [meaning, setMeaning] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
   const returnFocus = useRef<HTMLButtonElement | null>(null)
   const reading = items[checkpoint]
   const paged = collection.kind !== 'Quran'
+  const selected = selection && (!paged || selection.reading.id === reading.id) ? selection : null
   const visibleItems = paged ? [reading] : items
   const readingId = reading.id
   const done = items.filter(item => state.read.includes(item.id)).length
   const analysis = selected?.reading.words[selected.index]
   const original = selected ? readingWords(selected.reading.text)[selected.index] : ''
   const close = useCallback(() => setSelected(null), [setSelected])
+  const selectWord = useCallback((reading: Reading, index: number) => {
+    returnFocus.current = document.querySelector<HTMLButtonElement>(`.reading-word[data-reading="${reading.id}"][data-word="${index}"]`)
+    setSelected({ reading, index })
+  }, [])
   const move = useCallback((index: number) => {
     setSelected(null)
-    setCheckpoint(index)
-    window.scrollTo(0, 0)
-  }, [])
+    location.hash = `read/${collection.id}/${collection.ids[index]}`
+  }, [collection.id, collection.ids])
 
   useEffect(() => {
     const element = dialog.current
@@ -47,7 +53,7 @@ export function ReadingView({ collection, state, update }: { collection: Collect
     }
     if (!selected && element?.open) {
       element.close()
-      returnFocus.current?.focus({ preventScroll: true })
+      returnFocus.current?.focus()
     }
   }, [selected])
 
@@ -80,8 +86,8 @@ export function ReadingView({ collection, state, update }: { collection: Collect
           <button className="icon-button" aria-label={`${state.bookmarks.includes(item.id) ? 'Unsave' : 'Save'} ${item.reference}`} aria-pressed={state.bookmarks.includes(item.id)} onClick={() => bookmark(item.id)}><Bookmark size={18} fill={state.bookmarks.includes(item.id) ? 'currentColor' : 'none'} /></button></div>
         <p className="arabic connected-text" lang="ar" dir="rtl">
           {readingSegments(state.tashkeel ? item.text : item.plain).map((segment, index) => segment.word === null ? <span key={index}>{segment.text}</span> : <button
-            key={index} aria-describedby="word-help" className={`reading-word ${selected?.reading.id === item.id && selected.index === segment.word ? 'word-selected' : ''}`}
-            onClick={event => { returnFocus.current = event.currentTarget; setSelected({ reading: item, index: segment.word! }) }}>{segment.text}</button>)}
+            key={index} data-reading={item.id} data-word={segment.word} aria-describedby="word-help" className={`reading-word ${selected?.reading.id === item.id && selected.index === segment.word ? 'word-selected' : ''}`}
+            onClick={() => selectWord(item, segment.word!)}>{segment.text}</button>)}
         </p>
         {meaning && <p className="reading-meaning">{item.meaning}</p>}
         {item.note && <details className="context-note"><summary>Notes</summary><p>{item.note}</p></details>}
@@ -103,15 +109,15 @@ export function ReadingView({ collection, state, update }: { collection: Collect
       {selected && analysis && <>
         <div className="analysis-header"><h2 id="analysis-heading">Word study</h2><button ref={closeButton} className="icon-button" aria-label="Close word analysis" onClick={close}><X size={20} /></button></div>
         <div className="analysis-body">
-        <p className="muted text-sm mb-4">{selected.reading.reference.split(' · ')[0]} · Word {selected.index + 1} of {selected.reading.words.length}</p>
         <div className="analysis-summary"><p className="arabic analysis-word" dir="rtl" lang="ar">{original}</p>
           <p className="text-center muted mt-1">{analysis.gloss}</p></div>
-        <div className="analysis-section"><h3>Iʿrāb · Ending & role</h3><p>{analysis.grammar}</p></div>
+        <div className="analysis-section"><h3>Iʿrāb · <span className="arabic grammar-term" lang="ar" dir="rtl">الإِعْرَابُ</span></h3><p><ArabicText text={analysis.grammar} /></p>
+          <p className="arabic analysis-irab" lang="ar" dir="rtl">{analysis.grammarArabic}</p></div>
         <details className="analysis-detail"><summary>Sarf · Word form & root</summary>
           <dl className="analysis-meta"><div><dt>Root</dt><dd>{analysis.root ? <span className="arabic" lang="ar" dir="rtl">{analysis.root}</span> : 'Not assigned'}</dd></div><div><dt>Form</dt><dd className="word-form"><MorphologyText text={analysis.morphology} /></dd></div></dl>
         </details>
-        <div className="lesson-actions"><button className="secondary" disabled={selected.index === 0} onClick={() => setSelected({ ...selected, index: selected.index - 1 })}><ArrowLeft size={16} /> Previous word</button>
-          <button className="secondary" disabled={selected.index === selected.reading.words.length - 1} onClick={() => setSelected({ ...selected, index: selected.index + 1 })}>Next word <ArrowRight size={16} /></button></div>
+        <div className="lesson-actions"><button className="secondary" disabled={selected.index === 0} onClick={() => selectWord(selected.reading, selected.index - 1)}><ArrowLeft size={16} /> Previous word</button>
+          <button className="secondary" disabled={selected.index === selected.reading.words.length - 1} onClick={() => selectWord(selected.reading, selected.index + 1)}>Next word <ArrowRight size={16} /></button></div>
         <a className="text-button" href={selected.reading.source} target="_blank" rel="noreferrer">Source <ExternalLink size={14} /></a>
         </div>
       </>}

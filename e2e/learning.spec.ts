@@ -170,8 +170,9 @@ test('all connected passages retain word mappings in both modes and analysis dia
     await expect(words).toHaveCount(first.words.length)
     await words.first().click()
     const dialog = page.getByRole('dialog')
+    await expect(dialog).not.toContainText(first.reference.split(' · ')[0])
     await expect(dialog).toBeVisible()
-    await expect(dialog.getByRole('heading', { name: 'Iʿrāb · Ending & role' })).toBeVisible()
+    await expect(dialog.getByRole('heading', { name: 'Iʿrāb · الإِعْرَابُ' })).toBeVisible()
     await expect(dialog.getByText(first.words[0].grammar, { exact: true })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(dialog).not.toBeVisible()
@@ -187,17 +188,22 @@ test('all connected passages retain word mappings in both modes and analysis dia
   }
 })
 
-test('desktop and mobile pages have no automated accessibility violations', async ({ page }) => {
-  test.setTimeout(150000)
-  const proseRoutes = (['Hadith', 'Classical'] as const).map(kind => `read/${collections.find(collection => collection.kind === kind && collection.ids.some(id => readings.find(reading => reading.id === id)!.words.length >= 40))!.id}`)
-  for (const route of ['home', 'learn', 'lesson/n01/learn', 'lesson/n01/practice', 'lesson/n01/reading', 'read', 'read/surah-1', ...proseRoutes, 'settings', 'guide', 'review']) {
-    await page.goto(`/#${route}`)
-    await page.locator('h1').waitFor()
-    await noOverflow(page)
-    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
-    expect(result.violations, `${route}: ${JSON.stringify(result.violations.map(item => ({ id: item.id, nodes: item.nodes.map(node => node.target) })))}`).toEqual([])
-  }
-})
+const proseRoutes = (['Hadith', 'Classical'] as const).map(kind => `read/${collections.find(collection => collection.kind === kind && collection.ids.some(id => readings.find(reading => reading.id === id)!.words.length >= 40))!.id}`)
+for (const [group, routes] of [
+  ['learning', ['home', 'learn', 'lesson/n01/learn', 'lesson/n01/practice', 'lesson/n01/reading', 'review']],
+  ['reading and preferences', ['read', 'read/surah-1', ...proseRoutes, 'settings', 'guide']],
+] as const) {
+  test(`desktop and mobile pages have no automated accessibility violations (${group})`, async ({ page }) => {
+    test.setTimeout(150000)
+    for (const route of routes) {
+      await page.goto(`/#${route}`)
+      await page.locator('h1').waitFor()
+      await noOverflow(page)
+      const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+      expect(result.violations, `${route}: ${JSON.stringify(result.violations.map(item => ({ id: item.id, nodes: item.nodes.map(node => node.target) })))}`).toEqual([])
+    }
+  })
+}
 
 test('small screens, enlarged Arabic, dark mode and modal focus remain usable', async ({ page }, testInfo) => {
   await page.goto('/#settings')
@@ -255,11 +261,11 @@ test('explanations and examples stay together; activities remain focused and Ara
   expect(await page.getByRole('img', { name: 'Lisan in Arabic' }).evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(192)
   await expect(page.locator('.lesson-concept')).toHaveCount(lessons[0].examples.length)
   await expect(page.locator('.lesson-notes')).not.toHaveAttribute('open')
-  await expect(page.locator('.concept-example .arabic')).toHaveText(lessons[0].examples.map(example => example.ar))
+  await expect(page.locator('.concept-example > .arabic')).toHaveText(lessons[0].examples.map(example => example.ar))
   for (const [index, example] of lessons[0].examples.entries()) {
     const concept = page.locator('.lesson-concept').nth(index)
     await expect(concept.locator('.prose-copy')).toHaveText(example.explanation)
-    await expect(concept.locator('.concept-example .arabic')).toHaveText(example.ar)
+    await expect(concept.locator('.concept-example > .arabic')).toHaveText(example.ar)
   }
   await page.screenshot({ path: testInfo.outputPath('combined-lesson.png'), scale: 'css', fullPage: true })
   const practice = page.getByRole('link', { name: 'Try the activities', exact: true })
@@ -425,12 +431,62 @@ test('Hadith punctuation uses a supported fallback and word forms include their 
   await word.click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).not.toContainText(/complete matn|narrator.s description/i)
+  await expect(dialog).not.toContainText('Al-Nawawī')
   await dialog.getByText('Sarf · Word form & root', { exact: true }).click()
   await expect(dialog.locator('.word-form')).toContainText('Form VI')
   await expect(dialog.locator('.word-form')).toContainText('بَابُ التَّفَاعُلِ')
   await expect(dialog.locator('.word-form')).toContainText('تَفَاعَلَ')
+  const lines = dialog.locator('.morphology-description > p')
+  await expect(lines).toHaveCount(3)
+  await expect(lines.nth(0)).toHaveText('Form VI')
+  await expect(lines.nth(1)).toHaveAttribute('lang', 'ar')
+  await expect(lines.nth(1)).toHaveAttribute('dir', 'rtl')
+  await expect(lines.nth(2)).toContainText('imperfect')
+  const positions = await lines.evaluateAll(elements => elements.map(element => {
+    const { top, bottom } = element.getBoundingClientRect()
+    return { top, bottom }
+  }))
+  expect(positions[0].bottom).toBeLessThanOrEqual(positions[1].top)
+  expect(positions[1].bottom).toBeLessThanOrEqual(positions[2].top)
   await noOverflow(page)
   await page.screenshot({ path: testInfo.outputPath('arabic-form-name.png'), scale: 'css' })
+  await dialog.getByRole('button', { name: 'Next word', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Close word analysis', exact: true }).click()
+  await expect(page.locator('.reading-word').nth(2)).toBeFocused()
+  await page.goto('/#read/classical-tafsir/c01')
+  await page.locator('.reading-word').nth(1).click()
+  const classicalWord = readings.find(reading => reading.id === 'c01')!.words[1]
+  await expect(dialog.getByText(classicalWord.grammar, { exact: true })).toBeVisible()
+  await expect(dialog.locator('.analysis-irab')).toHaveText(classicalWord.grammarArabic)
+  await expect(dialog.locator('.analysis-irab')).toHaveAttribute('lang', 'ar')
+  await expect(dialog.locator('.analysis-irab')).toHaveAttribute('dir', 'rtl')
+  await expect(dialog).not.toContainText('Ibn Kathīr')
+  await dialog.getByText('Sarf · Word form & root', { exact: true }).click()
+  await noOverflow(page)
+  await page.screenshot({ path: testInfo.outputPath('bilingual-irab.png'), scale: 'css' })
+})
+
+test('saved readings open the bookmarked passage and reading navigation survives reload and browser Back', async ({ page }) => {
+  const collection = collections.find(item => item.id === 'classical-tafsir')!
+  const reading = readings.find(item => item.id === collection.ids[2])!
+  await page.goto('/#read/classical-tafsir')
+  await page.getByRole('combobox', { name: 'Choose a reading' }).selectOption('2')
+  await page.getByRole('button', { name: `Save ${reading.reference}`, exact: true }).click()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: reading.title, exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Reading library', exact: true }).first().click()
+  await page.getByRole('radio', { name: 'Saved', exact: true }).check()
+  await page.getByRole('link').filter({ has: page.getByRole('heading', { name: collection.title, exact: true }) }).click()
+  await expect(page.getByRole('combobox', { name: 'Choose a reading' })).toHaveValue('2')
+  await page.getByRole('button', { name: 'Show meanings' }).click()
+  await page.getByRole('navigation', { name: 'Reading navigation' }).getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.locator('.reading-meaning')).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('combobox', { name: 'Choose a reading' })).toHaveValue('2')
+  await expect(page.getByRole('heading', { name: reading.title, exact: true })).toBeVisible()
+  await noOverflow(page)
+  await page.goto('/#read/classical-tafsir/not-a-passage')
+  await expect(page.getByRole('heading', { name: 'Page not found', exact: true })).toBeVisible()
 })
 
 test('separate tracks retain their own sequence and a mode switch keeps the same progress', async ({ page }) => {

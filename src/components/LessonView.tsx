@@ -8,6 +8,7 @@ import { lessonSequence, tracks } from '../data/curriculum.ts'
 import { LessonTitle } from './LessonTitle.tsx'
 import { stripTashkeel } from '../lib/arabic.ts'
 import { ReadingControls } from './ReadingView.tsx'
+import { ArabicText } from './GrammarText.tsx'
 
 export function LessonView({ lesson, stage, state, update, remember }: {
   lesson: Lesson; stage: Stage; state: Progress
@@ -45,16 +46,16 @@ export function LessonView({ lesson, stage, state, update, remember }: {
     {stage === 'learn' && <>
       <article className="paper lesson-explanation" aria-label="Explanation and examples">
         {lesson.examples.map(example => <section className="lesson-concept" key={example.ar}>
-            <p className="prose-copy">{example.explanation}</p>
+            <p className="prose-copy"><ArabicText text={example.explanation} /></p>
             <div className="concept-example">
               <p className="arabic" dir="rtl" lang="ar">{example.ar}</p>
               <p className="mt-2 font-medium">{example.en}</p>
-              <p className="muted mt-2 text-sm leading-relaxed">{example.note}</p>
+              <p className="muted mt-2 text-sm leading-relaxed"><ArabicText text={example.note} /></p>
             </div>
           </section>)}
       </article>
       <div className="lesson-next"><a className="primary" href={stageLink('practice')} onClick={() => remember(lesson.id, 'practice')}>Try the activities <ArrowRight size={17} /></a></div>
-      <details className="lesson-notes mt-4"><summary><Lightbulb size={17} /> Lesson note</summary><div className="prose-copy"><p>{lesson.caution}</p><a href="#guide" className="text-link inline-block mt-4">Grammar glossary</a></div></details>
+      <details className="lesson-notes mt-4"><summary><Lightbulb size={17} /> Lesson note</summary><div className="prose-copy"><p><ArabicText text={lesson.caution} /></p><a href="#guide" className="text-link inline-block mt-4">Grammar glossary</a></div></details>
     </>}
     {stage === 'practice' && <>
       <Activity key={practiceStep} task={lesson.tasks[practiceStep]} number={practiceStep + 1} solved={run.solved.includes(practiceStep)} onAnswer={correct => answer(practiceStep, correct)} />

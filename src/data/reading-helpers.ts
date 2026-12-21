@@ -2,9 +2,13 @@ import quran from './quran-text.json' with { type: 'json' }
 import simple from './quran-simple.json' with { type: 'json' }
 import type { Analysis, Reading } from './types.ts'
 import { stripTashkeel } from '../lib/arabic.ts'
+import { irabArabic } from './irab-arabic.ts'
 
-export const a = (gloss: string, grammar: string, morphology: string, root: string | null, lemma: string): Analysis =>
-  ({ gloss, grammar, morphology, root, lemma })
+export const a = (gloss: string, grammar: string, morphology: string, root: string | null, lemma: string): Analysis => {
+  const grammarArabic = irabArabic[grammar]
+  if (typeof grammarArabic !== 'string' || !grammarArabic.trim()) throw new Error(`Missing authored Arabic analysis for: ${grammar}`)
+  return { gloss, grammar, grammarArabic, morphology, root, lemma }
+}
 export const check = (prompt: string, options: string[], answer: number, why: string): Reading['check'] =>
   ({ kind: 'choice', prompt, options, answer, why })
 export const q = (reference: keyof typeof quran, title: string, meaning: string, focus: string, words: Analysis[], question: Reading['check'], note = ''): Reading =>

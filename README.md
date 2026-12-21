@@ -38,6 +38,7 @@ npm run sources:verify:readings
 | Reading collections | 17 |
 | Reading checks | 100 |
 | Curated lexical word-occurrence analyses | 1,792 |
+| Authored Arabic iʿrāb descriptions | 1,374 distinct descriptions covering all 1,792 occurrences |
 
 Every lesson pairs its three explanations with three examples on one scrollable Learn page, followed by three practice checks and a final passage with two checks. Each explanation is stored with its example, not in an independently indexed array. Learn and Practice always retain the supplied tashkeel; only reading passages follow the vowel-mark preference. Activity types include choosing an answer, selecting a word, Arabic recall with optional letter-bank assistance, and phrase ordering. Completion requires correcting all five checks. Completing a lesson automatically opens the next lesson; the end of the course opens the reading library. First-try scores and review reminders retain mistakes/assistance rather than treating retries as first-try success.
 
@@ -64,6 +65,7 @@ The library contains eleven complete short surahs (1, 94, 97, 102, 103, 107, 108
 - `npm test` checks all 20 new passages against their source-letter snapshots, validates both vowel modes and every lexical index, and enforces the classical depth floor. The 17 linked pages were retrieved and inspected during authoring. The optional live Node verifier is currently blocked by HTTP 403 at the first Sunnah.com URL; that run does not establish the availability of later URLs. The ordinary local checks are reproducible without network access.
 - c09 retains the main source's المكان, vocalized الْمَكَانِ, rather than substituting the footnote variant الملكات. Its chosen vocalization of طرق توصل وتنهض is recorded in the source snapshot. Added classical teaching vowels are not claimed to be a critical edition.
 - Analysis shows the original vowelled word once at the top. Irab is exposed first; root and the curated word-form explanation expand on demand, without repeating a dictionary headword. Fixed particles/pronouns are not assigned invented triliteral roots. Important alternative parses and lexical cautions are documented.
+- Every occurrence has both the original English grammatical explanation and an authored Arabic iʿrāb. `src/data/irab-arabic.ts` translates the 1,374 distinct curated descriptions; it is not a word analyzer or runtime translator. The shared analysis factory rejects missing Arabic entries, and tests enforce complete coverage without English fallback.
 - English glosses are original short learning aids. Instructional examples and the 56 lesson-end passages are original compositions, not Quran/Hadith quotations. No build/provenance disclaimers are repeated under examples or narrations.
 - Quran attribution and verbatim-preservation terms are in `public/TEXT-NOTICE.txt`; [Tanzil's terms](https://tanzil.net/docs/text_license) are linked in the app.
 - The unchanged KFGQPC Hafs font and its license are reused from Bidayah. `public/fonts/LICENSE.txt` records the source and terms.
@@ -86,8 +88,13 @@ The Bidayah comparison covered its header, stone/emerald palette, Arabic typefac
 | Repeated activity labels and completion choices interrupted learning | Removed redundant labels/counters and duplicate success badges; completion automatically advances and lesson navigation is centered |
 | Arabic answer choices used the system font | Shared Arabic font class on choices and Arabic-only font coverage in the global font stack keep Arabic consistent without changing English typography |
 | The Quran font substituted missing-glyph circles for Arabic punctuation | Restrict its Unicode range to Arabic letters and marks; punctuation uses a supported system fallback while source text is unchanged |
-| Roman-numbered forms were not enough to recognize an Arabic verb family | Word study adds the Arabic family name and ف ع ل scale for Forms I–X; Form I shows all three basic past-vowel patterns rather than implying a single one |
-| Word-study headers repeated long editorial excerpt descriptions | Keep the concise source citation and word position; full provenance remains in the source data and link |
+| Roman-numbered forms were not enough to recognize an Arabic verb family | Word study places the English label, Arabic family/ف ع ل scale, and English explanation on separate lines; Form I shows all three basic past-vowel patterns rather than implying a single one |
+| Word-study headers repeated source descriptions | Remove source/position prose from the word-study panel; citations remain on the passage and its source link |
+| Inline Arabic was too small inside English lesson prose and analysis | Shared RTL Arabic runs with readable relative sizing, including the larger-text preference, without changing source text |
+| Saved collections reopened the first unchecked passage rather than the bookmark | Saved links target their actual passage; reading navigation uses passage URLs, retaining the selected reading on reload and browser Back |
+| Arabic lesson names split awkwardly across lines and search hints were truncated | Isolate the complete Arabic title as an inline block; widen desktop search fields and give lesson search a full mobile row |
+| Closing word study after Next word returned focus to the original word | Restore focus and reading position to the word most recently analyzed, including keyboard navigation |
+| Iʿrāb explanations were English-only | Show the authored Arabic analysis beneath English, with explicit RTL/language markup and larger-text support for every word |
 | Generic disclaimers cluttered examples, Hadith and word study | Removed; build/curriculum documentation stays here, attribution is collapsed in Settings, and the in-app Guide is only a searchable grammar glossary |
 | Teacher/account controls were unnecessary for this app | Removed all teacher/student UI; retain ordinary local progress and safely read existing stored data |
 | Eight Hadith on one screen and a large quiz interrupted reading | One narration/passage per page, Previous/Next and a jump selector; comprehension checks expand on demand |
@@ -97,6 +104,8 @@ The Bidayah comparison covered its header, stone/emerald palette, Arabic typefac
 | Generic book/English launcher artwork did not match the sibling app | Generated Arabic Lisan artwork using Bidayah's icon as a visual reference; rebuilt every platform size |
 
 Browser coverage includes desktop Chromium (1440px), narrow mobile Chromium (360px), iPhone-size WebKit (390px), 320px width and short landscape viewports, light/dark/large Arabic, keyboard focus, tashkeel mappings in every collection, both learning modes, local progress/reset, corrupt-data recovery, and WCAG A/AA automated checks on principal routes. A desktop traversal completes every lesson through all 280 actual checks and verifies each automatic next-lesson transition. Automated checks supplement rather than replace visual review or testing on physical phones.
+
+The final visual reassessment inspected 27 page/viewport combinations at 1440px, 390px and 320px. Final regression verification passed 55 functional browser cases and six accessibility groups across desktop, mobile and WebKit; two duplicate full-course traversals are intentionally skipped outside desktop. Accessibility routes are split into learning and reading/preferences groups, preserving every assertion while avoiding one cumulative WebKit timeout. All 11 unit tests, local prose-source validation, lint, production build and TypeScript checks passed.
 
 ## Local data and architecture
 
