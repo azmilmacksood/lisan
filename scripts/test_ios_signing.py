@@ -102,7 +102,7 @@ class SigningTests(unittest.TestCase):
                     signing.install_profiles(self.profile, b"different contents", record)
 
     def test_workflow_bash_blocks_parse(self):
-        workflow = pathlib.Path(__file__).resolve().parents[2] / ".github/workflows/release-lisan-ios.yml"
+        workflow = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows/release-lisan-ios.yml"
         scripts = re.findall(r"(?m)^        run: \|\n((?:          [^\n]*\n|\n)+)", workflow.read_text(encoding="utf-8"))
         self.assertTrue(scripts)
         git_bash = pathlib.Path(os.environ.get("ProgramFiles", "")) / "Git" / "bin" / "bash.exe"

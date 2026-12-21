@@ -17,7 +17,6 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: lisan-app
     steps:
       - uses: actions/checkout@v5
 
@@ -25,7 +24,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: lisan-app/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Record hosted Xcode and simulator SDK
         run: |
@@ -138,8 +137,8 @@ jobs:
         with:
           name: lisan-ios-simulator
           path: |
-            lisan-app/native-build/Lisan-simulator.zip
-            lisan-app/native-build/Lisan-simulator.zip.sha256
+            native-build/Lisan-simulator.zip
+            native-build/Lisan-simulator.zip.sha256
           if-no-files-found: error
           retention-days: 14
 
@@ -149,9 +148,9 @@ jobs:
         with:
           name: lisan-ios-build-report
           path: |
-            lisan-app/native-build/*.txt
-            lisan-app/native-build/*.log
-            lisan-app/native-build/*.json
-            lisan-app/native-build/*.plist
+            native-build/*.txt
+            native-build/*.log
+            native-build/*.json
+            native-build/*.plist
           if-no-files-found: warn
           retention-days: 14

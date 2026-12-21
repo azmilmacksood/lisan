@@ -7,7 +7,7 @@ A separate, static Quranic Arabic learning app in the Bidayah Al-Qari visual fam
 Use Node 22.18+ or a newer supported release. On Windows, use `npm.cmd` / `npx.cmd` if PowerShell blocks the `.ps1` shims.
 
 ```powershell
-Set-Location lisan-app
+# Run from the azmilmacksood/lisan repository root.
 npm ci
 npm run dev
 npm test
@@ -172,13 +172,23 @@ For an authorized initial deployment or recovery:
        throw 'Could not obtain the Lisan token. No GitHub secret was changed.'
    }
    try {
-       $token.Trim() | gh secret set LISAN_AZURE_STATIC_WEB_APPS_API_TOKEN --repo azmilmacksood/rise
+       $token.Trim() | gh secret set LISAN_AZURE_STATIC_WEB_APPS_API_TOKEN --repo azmilmacksood/lisan
        if ($LASTEXITCODE -ne 0) { throw 'Could not save the Lisan deployment secret.' }
    } finally { $token = $null }
    ```
 
-4. Configure repository variable `LISAN_STATIC_WEB_APP_URL` from that site's actual default hostname. This and the Lisan-only deployment secret are already configured for the live site above.
+4. Configure repository variable `LISAN_STATIC_WEB_APP_URL=https://lisan.alqari.no`. This and the Lisan-only deployment secret belong in `azmilmacksood/lisan`, which publishes the existing Azure site without changing its hostname or resource group.
 
 5. `.github/workflows/deploy-lisan-app.yml` builds/tests Lisan changes and publishes only from `main` using pinned SWA CLI 2.1.0, the version verified in the initial shell upload. PRs validate without deployment. A manual run is also supported. The workflow checks the configured public URL for the Lisan marker; it does not provision resources, alter other apps or change DNS.
+
+All app files and commands now live at this repository's root. Web pushes and
+pull requests are validated without the former monorepo path filter.
+Native publishing uses repository variable `NATIVE_BUILD_NUMBER_OFFSET=1000`
+plus each native workflow's `github.run_number`; never lower the offset or
+reset numbering below a published build. Migration retains marketing version
+`1.0.1`, Android package `no.alqari.lisan`, and iOS bundle `com.alqari.lisan`.
+For migration verification, dispatch web deployment on `main`, Android with
+`build_type=release`, and iOS release with `upload_to_testflight=false`.
+No new version tag or store upload is required.
 
 Deployment still requires a valid authorized subscription/token. Store submission is separate from this verified web publication.

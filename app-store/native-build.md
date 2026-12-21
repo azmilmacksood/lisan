@@ -22,7 +22,7 @@ only refreshes the bundled web assets and artwork.
 | iOS | Xcode Debug and Release PRODUCT_BUNDLE_IDENTIFIER `com.alqari.lisan` |
 | iOS display/name | `Info.plist`: `Lisan` |
 | Device families | iPhone and iPad (`1,2`) |
-| Versions | Android CI: package.json versionName and workflow run number versionCode; iOS release: package.json marketing version and workflow run number |
+| Versions | `package.json` marketing version; Android versionCode and iOS build number use `NATIVE_BUILD_NUMBER_OFFSET + github.run_number` |
 | Android baseline | min SDK 24; compile/target SDK 36; configured WebView minimum 111 |
 | iOS deployment target | Project and CapApp-SPM configure 15.0; installed Capacitor 8.3.3 podspec also declares 15.0. CI reports the actual compiled MinimumOSVersion/SDK. |
 
@@ -106,8 +106,16 @@ ignored `.native-signing/lisan.keystore` and removed even on failure. No key
 is included in diagnostics or artifacts. Development does not access these
 secrets. `*.keystore` files are ignored as an additional safeguard.
 
-The version name comes from `lisan-app/package.json`; versionCode is
-`GITHUB_RUN_NUMBER`, so subsequent workflow runs increase it. A release tag
+The version name comes from root `package.json`; versionCode is
+`NATIVE_BUILD_NUMBER_OFFSET + GITHUB_RUN_NUMBER`, so subsequent workflow runs
+increase it. Set the repository variable `NATIVE_BUILD_NUMBER_OFFSET=1000`
+before dispatch. `scripts/native-build-number.mjs` rejects missing or invalid
+values, results at or below the migrated Android code 7 / Apple build 3,
+Android codes above 2100000000, and iOS integer builds above 9999.
+The offset preserves monotonic store numbering after moving to
+`azmilmacksood/lisan`; do not lower it between runs. Reruns retain their
+original build number; dispatch a new run for a new build.
+A release tag
 such as `lisan-v1.0.1` must match the package version or the build fails.
 Do not reset this workflow's numbering below a versionCode already uploaded
 to Play Console. The signed AAB is ready for manual Play Console upload,
@@ -188,8 +196,9 @@ matching valid Apple Distribution identity in the imported keychain.
 The exact matching identity is used for signing and export. The workflow
 verifies the signed iPhone/iPad archive, installed name `Lisan`, compiled
 artwork and bundled production assets, then verifies the exported IPA.
-The version comes from `package.json`; the build number is the workflow run
-number. `lisan-release-ipa` is retained as a GitHub artifact for 14 days.
+The version comes from `package.json`; the build number is the validated
+offset plus workflow run number described above. `lisan-release-ipa` is
+retained as a GitHub artifact for 14 days.
 
 Before signing, release CI also launches a Release-configuration simulator
 build on an installed iOS 27+ iPhone runtime, verifies it stays running for
@@ -215,7 +224,7 @@ legal/privacy declarations or automatically release a public store listing.
 
 ## Manual signed builds (alternative to CI)
 
-From `lisan-app`, only after concurrent source/build checks have finished:
+From the repository root, only after concurrent source/build checks have finished:
 
 ```powershell
 npm run build

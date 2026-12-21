@@ -29,7 +29,6 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: lisan-app
     steps:
       - uses: actions/checkout@v5
 
@@ -37,7 +36,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: lisan-app/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - uses: actions/setup-java@v5
         with:
@@ -80,20 +79,23 @@ jobs:
           JS
 
       - name: Set application version
+        env:
+          NATIVE_BUILD_NUMBER_OFFSET: ${{ vars.NATIVE_BUILD_NUMBER_OFFSET }}
         run: |
+          node scripts/native-build-number.mjs android
           VERSION=$(node -p "require('./package.json').version")
           if [[ "$GITHUB_REF" == refs/tags/lisan-v* && "${GITHUB_REF#refs/tags/lisan-v}" != "$VERSION" ]]; then
-            echo "::error::Release tag must match lisan-app/package.json version ($VERSION)."
+            echo "::error::Release tag must match package.json version ($VERSION)."
             exit 1
           fi
           echo "LISAN_VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Build debug APK
         if: env.RELEASE_BUILD != 'true'
-        working-directory: lisan-app/android
+        working-directory: android
         run: |
           bash ./gradlew --no-daemon assembleDebug \
-            "-PlisanVersionCode=$GITHUB_RUN_NUMBER" \
+            "-PlisanVersionCode=$NATIVE_BUILD_NUMBER" \
             "-PlisanVersionName=$LISAN_VERSION" \
             2>&1 | tee ../native-build/gradle-build.log
 
@@ -103,7 +105,7 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$APK" > native-build/apk-badging.txt
           grep -Fq "package: name='no.alqari.lisan'" native-build/apk-badging.txt
-          grep -Fq "versionCode='$GITHUB_RUN_NUMBER'" native-build/apk-badging.txt
+          grep -Fq "versionCode='$NATIVE_BUILD_NUMBER'" native-build/apk-badging.txt
           grep -Fq "versionName='$LISAN_VERSION'" native-build/apk-badging.txt
           grep -Fq "application-label:'Lisan'" native-build/apk-badging.txt
           grep -Fq "launchable-activity: name='com.alqari.lisan.MainActivity'" native-build/apk-badging.txt
@@ -129,22 +131,22 @@ jobs:
 
       - name: Build signed Play Store bundle
         if: env.RELEASE_BUILD == 'true'
-        working-directory: lisan-app/android
+        working-directory: android
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           bash ./gradlew --no-daemon bundleRelease \
-            "-PlisanVersionCode=$GITHUB_RUN_NUMBER" \
+            "-PlisanVersionCode=$NATIVE_BUILD_NUMBER" \
             "-PlisanVersionName=$LISAN_VERSION" \
-            "-Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/lisan-app/.native-signing/lisan.keystore" \
+            "-Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/.native-signing/lisan.keystore" \
             "-Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD" \
             "-Pandroid.injected.signing.key.alias=$KEY_ALIAS" \
             "-Pandroid.injected.signing.key.password=$KEY_PASSWORD" \
             2>&1 | tee ../native-build/gradle-build.log
           jarsigner -verify -strict \
-            -keystore "$GITHUB_WORKSPACE/lisan-app/.native-signing/lisan.keystore" \
+            -keystore "$GITHUB_WORKSPACE/.native-signing/lisan.keystore" \
             -storepass:env KEYSTORE_PASSWORD \
             app/build/outputs/bundle/release/app-release.aab "$KEY_ALIAS" \
             > ../native-build/release-signature.txt
@@ -166,9 +168,9 @@ jobs:
           manifest = ET.parse("native-build/release-manifest.xml").getroot()
           android = "{http://schemas.android.com/apk/res/android}"
           assert manifest.attrib["package"] == "no.alqari.lisan", "Wrong Google Play package"
-          assert manifest.attrib[android + "versionCode"] == os.environ["GITHUB_RUN_NUMBER"]
+          assert manifest.attrib[android + "versionCode"] == os.environ["NATIVE_BUILD_NUMBER"]
           assert manifest.attrib[android + "versionName"] == os.environ["LISAN_VERSION"]
-          print("Verified actual signed AAB manifest: no.alqari.lisan", os.environ["LISAN_VERSION"], os.environ["GITHUB_RUN_NUMBER"])
+          print("Verified actual signed AAB manifest: no.alqari.lisan", os.environ["LISAN_VERSION"], os.environ["NATIVE_BUILD_NUMBER"])
           PY
 
       - name: Verify packaged production assets
@@ -200,7 +202,7 @@ jobs:
               "Lisan / Android applicationId: no.alqari.lisan\n"
               + ("Signed release AAB for Play Console upload; not directly installable.\n"
                  if release else "Installable debug APK, signed only with the CI-generated Android debug key.\n")
-              + f"Version: {os.environ['LISAN_VERSION']} ({os.environ['GITHUB_RUN_NUMBER']})\n"
+              + f"Version: {os.environ['LISAN_VERSION']} ({os.environ['NATIVE_BUILD_NUMBER']})\n"
               + "No Google Play upload or installed-device testing.\n"
           )
           print("Verified", filename, "and exact production assets.")
@@ -208,7 +210,7 @@ jobs:
           {
             echo "### Lisan Android native build"
             echo "- Commit: $GITHUB_SHA"
-            echo "- Version: $LISAN_VERSION ($GITHUB_RUN_NUMBER)"
+            echo "- Version: $LISAN_VERSION ($NATIVE_BUILD_NUMBER)"
             if [ "$RELEASE_BUILD" = true ]; then
               echo "- Signed release AAB: lisan-release-aab (shared Al-Qari upload key verified)."
             else
@@ -223,7 +225,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lisan-debug-apk
-          path: lisan-app/android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -232,7 +234,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lisan-release-aab
-          path: lisan-app/android/app/build/outputs/bundle/release/app-release.aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
 
@@ -241,7 +243,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lisan-android-build-report
-          path: lisan-app/native-build/
+          path: native-build/
           if-no-files-found: warn
           retention-days: 14
 

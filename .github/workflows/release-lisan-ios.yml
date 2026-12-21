@@ -25,14 +25,18 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: lisan-app
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: lisan-app/package-lock.json
+          cache-dependency-path: package-lock.json
+
+      - name: Set migrated native build number
+        env:
+          NATIVE_BUILD_NUMBER_OFFSET: ${{ vars.NATIVE_BUILD_NUMBER_OFFSET }}
+        run: node scripts/native-build-number.mjs ios
 
       - name: Select the established Xcode release toolchain
         run: |
@@ -76,7 +80,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lisan-ios-startup
-          path: lisan-app/native-build/startup/
+          path: native-build/startup/
           if-no-files-found: warn
           retention-days: 14
 
@@ -124,7 +128,7 @@ jobs:
             "PROVISIONING_PROFILE_SPECIFIER=$LISAN_PROFILE_NAME" \
             "OTHER_CODE_SIGN_FLAGS=--keychain $PWD/.native-signing/lisan-signing.keychain-db" \
             "MARKETING_VERSION=$LISAN_VERSION" \
-            "CURRENT_PROJECT_VERSION=$GITHUB_RUN_NUMBER"
+            "CURRENT_PROJECT_VERSION=$NATIVE_BUILD_NUMBER"
 
       - name: Verify the signed device archive
         env:
@@ -144,7 +148,7 @@ jobs:
           assert info["CFBundleSupportedPlatforms"] == ["iPhoneOS"]
           assert set(info["UIDeviceFamily"]) == {1, 2}
           assert info["CFBundleShortVersionString"] == os.environ["LISAN_VERSION"]
-          assert info["CFBundleVersion"] == os.environ["GITHUB_RUN_NUMBER"]
+          assert info["CFBundleVersion"] == os.environ["NATIVE_BUILD_NUMBER"]
           spec = importlib.util.spec_from_file_location("startup", "scripts/ios-startup.py")
           startup = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(startup)
@@ -180,7 +184,7 @@ jobs:
           with zipfile.ZipFile(files[0]) as archive:
               info = plistlib.loads(archive.read("Payload/App.app/Info.plist"))
               assert info["CFBundleIdentifier"] == "com.alqari.lisan"
-              assert info["CFBundleVersion"] == os.environ["GITHUB_RUN_NUMBER"]
+              assert info["CFBundleVersion"] == os.environ["NATIVE_BUILD_NUMBER"]
               assert info["CFBundleSupportedPlatforms"] == ["iPhoneOS"]
               assert "Payload/App.app/_CodeSignature/CodeResources" in archive.namelist()
           print("Verified exported App Store IPA identity and signature resources.")
@@ -191,7 +195,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lisan-release-ipa
-          path: lisan-app/native-build/export/*.ipa
+          path: native-build/export/*.ipa
           if-no-files-found: error
           retention-days: 14
 
@@ -223,7 +227,7 @@ jobs:
           APPLE_RESULT: ${{ steps.apple.outcome }}
         run: |
           echo "### Lisan iOS release" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Version/build: ${LISAN_VERSION:-unknown}/$GITHUB_RUN_NUMBER" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Version/build: ${LISAN_VERSION:-unknown}/${NATIVE_BUILD_NUMBER:-unknown}" >> "$GITHUB_STEP_SUMMARY"
           if [ "$APPLE_RESULT" = success ]; then
             echo "- Apple upload succeeded. App Store Connect processing, review and public release are separate." >> "$GITHUB_STEP_SUMMARY"
           elif [ "$APPLE_RESULT" = failure ]; then

@@ -76,7 +76,7 @@ review requires it. Do not use the screenshot set as native QA evidence.
 
 ## Reproduce
 
-From `lisan-app`, with its existing Playwright Chromium and sharp dependencies:
+From the repository root, with its existing Playwright Chromium and sharp dependencies:
 
 ```powershell
 # Read-only validation of the existing package: no preview, browser or network.
@@ -84,7 +84,7 @@ node scripts\generate-store-assets.mjs --check
 
 # After the parent builds final source, start its production preview separately:
 npm run preview -- --port 4181 --strictPort
-# In a second shell, from lisan-app:
+# In a second shell, from the repository root:
 $env:LISAN_PREVIEW_URL = 'http://127.0.0.1:4181'
 node scripts\generate-store-assets.mjs --require-production
 # Require production provenance as well as saved-artifact integrity:

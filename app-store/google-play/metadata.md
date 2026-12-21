@@ -9,8 +9,9 @@
 
 Canonical source: `../listing.json`. Category suggestion: Education; app,
 not game. Package name: `no.alqari.lisan`. Native launcher name: `Lisan`.
-The versionName is `1.0.1`; release CI supplies an increasing workflow run
-number as versionCode. Verify both values in the final signed bundle and
+The versionName is `1.0.1`; release CI supplies the validated repository
+`NATIVE_BUILD_NUMBER_OFFSET` plus workflow run number as versionCode.
+Verify both values in the final signed bundle and
 keep versionCode above every version previously uploaded to Play Console.
 
 Upload `icon-512.png`, `feature-graphic.png`, and six ordered screenshots
