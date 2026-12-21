@@ -130,7 +130,7 @@ npx cap open ios
 
 The bundle ID is `com.alqari.lisan`. Native display names are `Lisan`. `assets/lisan-icon.png` is the generated master; `scripts/native-assets.mjs` produces web/maskable icons, Android normal/round/adaptive launcher assets, iOS 1024px artwork, and all scaffold splash sizes. The master contains Arabic lettering, not an English book logo.
 
-Separate manual GitHub workflows compile an installable Android debug APK, an unsigned release AAB, and an unsigned iOS simulator app ZIP. [The native build guide](app-store/native-build.md) lists dispatch commands, artifacts and installation scope. Capacitor synchronization alone does not compile native binaries. Publisher signing and store submission are separate.
+The Android GitHub workflow offers development (installable debug APK) and release (signed AAB) modes, matching Mushaf's shared Al-Qari signing setup. Lisan-specific version tags also build release bundles. Separate iOS workflows compile an unsigned simulator app or a signed App Store IPA. [The native build guide](app-store/native-build.md) lists dispatch commands, artifacts and installation scope. Capacitor synchronization alone does not compile native binaries; Android bundles are not automatically uploaded to Google Play.
 
 The separate `release-lisan-ios.yml` workflow validates the Lisan-only App Store profile against the shared publisher certificate, exports a signed device IPA and optionally uploads it to App Store Connect. It runs only by manual dispatch on `main`; Apple processing, review and public release remain separate.
 

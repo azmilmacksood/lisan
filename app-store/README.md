@@ -120,7 +120,7 @@ after the release web build is finalized so all imagery reflects that build.
 - `policies/privacy.html` and `policies/support.html`: static hosting drafts.
   These contain conspicuous publisher/contact placeholders and **must not
   be published unchanged**. They have not been hosted or wired into the app.
-- `native-build.md`: Capacitor identity verification, unsigned builds and signed App Store delivery.
+- `native-build.md`: Capacitor identity verification, development/signed Android builds and signed App Store delivery.
 
 The publisher must supply the legal operator name, monitored contact address,
 copyright owner, public HTTPS privacy/support URLs, and store account/team

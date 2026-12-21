@@ -1,7 +1,17 @@
 name: Build Lisan Android App
 
 on:
+  push:
+    tags:
+      - 'lisan-v*'
   workflow_dispatch:
+    inputs:
+      build_type:
+        description: Build type
+        required: true
+        default: development
+        type: choice
+        options: [development, release]
 
 permissions:
   contents: read
@@ -14,6 +24,8 @@ jobs:
   build-android:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      RELEASE_BUILD: ${{ startsWith(github.ref, 'refs/tags/lisan-v') || (github.event_name == 'workflow_dispatch' && inputs.build_type == 'release') }}
     defaults:
       run:
         shell: bash
@@ -67,63 +79,125 @@ jobs:
           assert.match(readFileSync('android/app/src/main/res/values/strings.xml', 'utf8'), /name="app_name">Lisan</)
           JS
 
-      - name: Build debug APK and unsigned release AAB
+      - name: Set application version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF" == refs/tags/lisan-v* && "${GITHUB_REF#refs/tags/lisan-v}" != "$VERSION" ]]; then
+            echo "::error::Release tag must match lisan-app/package.json version ($VERSION)."
+            exit 1
+          fi
+          echo "LISAN_VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build debug APK
+        if: env.RELEASE_BUILD != 'true'
         working-directory: lisan-app/android
         run: |
-          bash ./gradlew --no-daemon assembleDebug bundleRelease \
+          bash ./gradlew --no-daemon assembleDebug \
+            "-PlisanVersionCode=$GITHUB_RUN_NUMBER" \
+            "-PlisanVersionName=$LISAN_VERSION" \
             2>&1 | tee ../native-build/gradle-build.log
 
-      - name: Verify native artifacts and packaged web identity
+      - name: Verify debug APK identity and signature
+        if: env.RELEASE_BUILD != 'true'
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          AAB=android/app/build/outputs/bundle/release/app-release.aab
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$APK" > native-build/apk-badging.txt
           grep -Fq "package: name='com.alqari.lisan'" native-build/apk-badging.txt
+          grep -Fq "versionCode='$GITHUB_RUN_NUMBER'" native-build/apk-badging.txt
+          grep -Fq "versionName='$LISAN_VERSION'" native-build/apk-badging.txt
           grep -Fq "application-label:'Lisan'" native-build/apk-badging.txt
           grep -Fq "launchable-activity: name='com.alqari.lisan.MainActivity'" native-build/apk-badging.txt
           grep -Eq "^application-icon-[0-9]+:'.+'" native-build/apk-badging.txt
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" \
             > native-build/debug-apk-signature.txt
+
+      - name: Decode Lisan release signing key
+        if: env.RELEASE_BUILD == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          : "${KEYSTORE_BASE64:?Set ANDROID_KEYSTORE_BASE64}"
+          : "${KEYSTORE_PASSWORD:?Set ANDROID_KEYSTORE_PASSWORD}"
+          : "${KEY_ALIAS:?Set ANDROID_KEY_ALIAS}"
+          : "${KEY_PASSWORD:?Set ANDROID_KEY_PASSWORD}"
+          umask 077
+          mkdir .native-signing
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > .native-signing/lisan.keystore
+
+      - name: Build signed Play Store bundle
+        if: env.RELEASE_BUILD == 'true'
+        working-directory: lisan-app/android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          bash ./gradlew --no-daemon bundleRelease \
+            "-PlisanVersionCode=$GITHUB_RUN_NUMBER" \
+            "-PlisanVersionName=$LISAN_VERSION" \
+            "-Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/lisan-app/.native-signing/lisan.keystore" \
+            "-Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD" \
+            "-Pandroid.injected.signing.key.alias=$KEY_ALIAS" \
+            "-Pandroid.injected.signing.key.password=$KEY_PASSWORD" \
+            2>&1 | tee ../native-build/gradle-build.log
+          jarsigner -verify -strict \
+            -keystore "$GITHUB_WORKSPACE/lisan-app/.native-signing/lisan.keystore" \
+            -storepass:env KEYSTORE_PASSWORD \
+            app/build/outputs/bundle/release/app-release.aab "$KEY_ALIAS" \
+            > ../native-build/release-signature.txt
+
+      - name: Verify packaged production assets
+        run: |
           python3 <<'PY'
-          import json, pathlib, zipfile
-          for filename, prefix in [
-              ("android/app/build/outputs/apk/debug/app-debug.apk", ""),
-              ("android/app/build/outputs/bundle/release/app-release.aab", "base/"),
-          ]:
-              with zipfile.ZipFile(filename) as archive:
-                  assert archive.testzip() is None, f"Corrupt archive: {filename}"
-                  config = json.loads(archive.read(prefix + "assets/capacitor.config.json"))
-                  assert config["appId"] == "com.alqari.lisan", filename
-                  assert config["appName"] == "Lisan", filename
-                  assert not config.get("server", {}).get("url"), filename
-                  index = archive.read(prefix + "assets/public/index.html").decode()
-                  assert 'data-app="lisan-al-qari"' in index, filename
-                  assert "/@vite/client" not in index and "/src/main.tsx" not in index, filename
-                  assert "assets/public/TEXT-NOTICE.txt" in {name.removeprefix(prefix) for name in archive.namelist()}, filename
-                  if filename.endswith(".aab"):
-                      signatures = [name for name in archive.namelist()
-                                    if name.upper().startswith("META-INF/")
-                                    and name.upper().endswith((".SF", ".RSA", ".DSA", ".EC"))]
-                      assert not signatures, f"Release AAB unexpectedly signed: {signatures}"
-              print("Verified", filename)
+          import hashlib, json, os, pathlib, zipfile
+          release = os.environ["RELEASE_BUILD"] == "true"
+          filename, prefix = (
+              ("android/app/build/outputs/bundle/release/app-release.aab", "base/")
+              if release else ("android/app/build/outputs/apk/debug/app-debug.apk", "")
+          )
+          with zipfile.ZipFile(filename) as archive:
+              assert archive.testzip() is None, f"Corrupt archive: {filename}"
+              config = json.loads(archive.read(prefix + "assets/capacitor.config.json"))
+              assert config["appId"] == "com.alqari.lisan", filename
+              assert config["appName"] == "Lisan", filename
+              assert not config.get("server", {}).get("url"), filename
+              index = archive.read(prefix + "assets/public/index.html").decode()
+              assert 'data-app="lisan-al-qari"' in index, filename
+              assert "/@vite/client" not in index and "/src/main.tsx" not in index, filename
+              assert archive.read(prefix + "assets/public/TEXT-NOTICE.txt") == pathlib.Path("dist/TEXT-NOTICE.txt").read_bytes()
+              for asset in pathlib.Path("dist/assets").iterdir():
+                  assert archive.read(prefix + "assets/public/assets/" + asset.name) == asset.read_bytes(), asset.name
+          artifact = pathlib.Path(filename)
+          pathlib.Path("native-build/SHA256SUMS.txt").write_text(
+              f"{hashlib.sha256(artifact.read_bytes()).hexdigest()}  {artifact.name}\n"
+          )
           pathlib.Path("native-build/artifact-scope.txt").write_text(
               "Lisan / com.alqari.lisan\n"
-              "APK: installable debug build, signed only with the CI-generated Android debug key.\n"
-              "AAB: unsigned release-configuration build; not installable directly or ready for Play submission.\n"
-              "No publisher signing secrets, store upload, or installed-device testing.\n"
+              + ("Signed release AAB for Play Console upload; not directly installable.\n"
+                 if release else "Installable debug APK, signed only with the CI-generated Android debug key.\n")
+              + f"Version: {os.environ['LISAN_VERSION']} ({os.environ['GITHUB_RUN_NUMBER']})\n"
+              + "No Google Play upload or installed-device testing.\n"
           )
+          print("Verified", filename, "and exact production assets.")
           PY
-          sha256sum "$APK" "$AAB" > native-build/SHA256SUMS.txt
           {
             echo "### Lisan Android native build"
             echo "- Commit: $GITHUB_SHA"
-            echo "- Installable debug APK: lisan-debug-apk (CI debug key only)."
-            echo "- Unsigned release AAB: lisan-unsigned-release-aab (not Play-ready)."
-            echo "- Identity, launcher, APK signature and bundled production web assets verified."
-            echo "- No publisher credentials, store upload or device/emulator execution."
+            echo "- Version: $LISAN_VERSION ($GITHUB_RUN_NUMBER)"
+            if [ "$RELEASE_BUILD" = true ]; then
+              echo "- Signed release AAB: lisan-release-aab (shared Al-Qari upload key verified)."
+            else
+              echo "- Installable debug APK: lisan-debug-apk (CI debug key only)."
+            fi
+            echo "- Lisan package identity, signature and exact bundled production web assets verified."
+            echo "- No Google Play upload or device/emulator execution."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload installable debug APK
+        if: env.RELEASE_BUILD != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: lisan-debug-apk
@@ -131,10 +205,11 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload unsigned release AAB
+      - name: Upload signed release AAB
+        if: env.RELEASE_BUILD == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: lisan-unsigned-release-aab
+          name: lisan-release-aab
           path: lisan-app/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
@@ -147,3 +222,7 @@ jobs:
           path: lisan-app/native-build/
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Remove signing material
+        if: always() && env.RELEASE_BUILD == 'true'
+        run: rm -f .native-signing/lisan.keystore

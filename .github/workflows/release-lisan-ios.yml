@@ -49,6 +49,7 @@ jobs:
         run: |
           npm ci
           python3 scripts/test_ios_signing.py
+          python3 scripts/test_ios_startup.py
           npm test
           npm run lint
           npm run build
@@ -57,6 +58,27 @@ jobs:
           plutil -lint ios/App/App/Info.plist ios/App/App.xcodeproj/project.pbxproj
           mkdir -p native-build
           echo "LISAN_VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+
+      - name: Verify Release startup on an iOS 27 iPhone simulator
+        run: |
+          xcodebuild build \
+            -project ios/App/App.xcodeproj -scheme App \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath native-build/Simulator \
+            -configuration Release \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+          python3 scripts/ios-startup.py \
+            native-build/Simulator/Build/Products/Release-iphonesimulator/App.app \
+            native-build/startup
+
+      - name: Save native startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lisan-ios-startup
+          path: lisan-app/native-build/startup/
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Install shared publisher certificate and Lisan-only profile
         env:
@@ -114,6 +136,7 @@ jobs:
           security cms -D -i "$APP/embedded.mobileprovision" > .native-signing/embedded.plist
           python3 <<'PY'
           import json, os, pathlib, plistlib, re
+          import importlib.util
           app = pathlib.Path("native-build/Lisan.xcarchive/Products/Applications/App.app")
           info = plistlib.loads((app / "Info.plist").read_bytes())
           assert info["CFBundleIdentifier"] == "com.alqari.lisan"
@@ -122,6 +145,10 @@ jobs:
           assert set(info["UIDeviceFamily"]) == {1, 2}
           assert info["CFBundleShortVersionString"] == os.environ["LISAN_VERSION"]
           assert info["CFBundleVersion"] == os.environ["GITHUB_RUN_NUMBER"]
+          spec = importlib.util.spec_from_file_location("startup", "scripts/ios-startup.py")
+          startup = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(startup)
+          startup.check_scene_manifest(info)
           sdk = re.fullmatch(r"iphoneos(\d+)(?:\.\d+)*", info.get("DTSDKName", ""))
           assert sdk and int(sdk[1]) >= 27
           source = plistlib.loads(pathlib.Path(".native-signing/profile.plist").read_bytes())

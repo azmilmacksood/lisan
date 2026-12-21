@@ -10,4 +10,5 @@ native-build/
 *.mobileprovision
 *.p12
 *.p8
+*.keystore
 __pycache__/

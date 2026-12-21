@@ -6,8 +6,9 @@ Bidayah's checkout/setup, web-build/sync, native-package verification and
 14-day artifact conventions. **Adding these workflows is not evidence that
 a run has succeeded.** Check the dispatched run and its actual artifacts.
 
-The unsigned build routes below use no publisher signing secrets or Apple
-account. The separate signed iOS route is documented later in this guide.
+Android development and iOS simulator builds use no publisher signing secrets
+or Apple account. Android release signing and the separate signed iOS route
+are documented below.
 No new build infrastructure is provisioned. CI compiles its own
 checkout using hosted native toolchains; local Capacitor synchronization
 only refreshes the bundled web assets and artwork.
@@ -21,21 +22,23 @@ only refreshes the bundled web assets and artwork.
 | iOS | Xcode Debug and Release PRODUCT_BUNDLE_IDENTIFIER `com.alqari.lisan` |
 | iOS display/name | `Info.plist`: `Lisan` |
 | Device families | iPhone and iPad (`1,2`) |
-| Versions | Native marketing/versionName `1.0`, build/versionCode `1` |
+| Versions | Android CI: package.json versionName and workflow run number versionCode; iOS release: package.json marketing version and workflow run number |
 | Android baseline | min SDK 24; compile/target SDK 36; configured WebView minimum 111 |
 | iOS deployment target | Project and CapApp-SPM configure 15.0; installed Capacitor 8.3.3 podspec also declares 15.0. CI reports the actual compiled MinimumOSVersion/SDK. |
 
 ## Manual CI native builds
 
-The workflows have **no dispatch inputs**, no push/PR/tag triggers and no
-signed-release mode. Both use `contents: read`, separate per-ref concurrency
+Android offers a **development / release** dispatch choice, defaulting to
+development, matching Mushaf's Android workflow. Only `lisan-v*` tags trigger
+automatic Android releases; generic Mushaf `v*` tags do not. iOS simulator
+builds remain manual-only. Both use `contents: read`, separate per-ref concurrency
 groups, and standard GitHub-hosted runners. They use the repository's normal
 Actions allowance; no external build service or hosted infrastructure is
 provisioned. Dispatch deliberately rather than scheduling repeated builds.
 
 | Workflow | File | Runner / toolchain | Outputs |
 |---|---|---|---|
-| Build Lisan Android App | `.github/workflows/build-lisan-android.yml` | `ubuntu-latest`, Node 22, Temurin JDK 21, Android SDK 36/build-tools 36.0.0, checked-in Gradle 8.14.3 wrapper | Debug APK and unsigned release AAB |
+| Build Lisan Android App | `.github/workflows/build-lisan-android.yml` | `ubuntu-latest`, Node 22, Temurin JDK 21, Android SDK 36/build-tools 36.0.0, checked-in Gradle 8.14.3 wrapper | Development: debug APK; release: signed AAB |
 | Build Lisan iOS App | `.github/workflows/build-lisan-ios.yml` | `macos-latest`, Node 22, runner-selected Xcode/iOS Simulator SDK recorded in diagnostics, Swift Package Manager | Unsigned simulator `App.app` ZIP |
 
 Both install locked dependencies with `npm ci`, run the existing tests,
@@ -46,11 +49,11 @@ the native output rather than inferred from the source checkout.
 
 ### Dispatch after the workflows reach main
 
-From a repository-connected shell; these commands do not configure signing
-or submit anything to a store:
+From a repository-connected shell; none of these commands uploads to Google Play:
 
 ```powershell
-gh workflow run build-lisan-android.yml --ref main
+gh workflow run build-lisan-android.yml --ref main -f build_type=development
+gh workflow run build-lisan-android.yml --ref main -f build_type=release
 gh workflow run build-lisan-ios.yml --ref main
 gh run list --workflow build-lisan-android.yml --limit 3
 gh run list --workflow build-lisan-ios.yml --limit 3
@@ -59,8 +62,8 @@ gh run watch RUN_ID --exit-status
 ```
 
 In the Actions UI the names are **Build Lisan Android App** and **Build Lisan
-iOS App**. Choose Run workflow, select the intended branch and run; there
-are no build-type, signing, screenshot or upload fields.
+iOS App**. For Android, choose Run workflow, select the intended branch and
+choose `development` or `release`. The iOS simulator route has no inputs.
 
 ### Artifact names and scope
 
@@ -70,8 +73,8 @@ not releases, store submissions or evidence of installed-device execution.
 | Artifact name | Contents |
 |---|---|
 | `lisan-debug-apk` | `app-debug.apk`, installable Android debug build |
-| `lisan-unsigned-release-aab` | `app-release.aab`, unsigned release-configuration Android bundle |
-| `lisan-android-build-report` | Gradle log, APK badging/launcher, debug certificate verification, SHA-256 sums and scope note |
+| `lisan-release-aab` | `app-release.aab`, release Android bundle signed with the shared Al-Qari upload key |
+| `lisan-android-build-report` | Gradle log, mode-specific signature verification, debug APK badging/launcher when applicable, SHA-256 sum and scope note |
 | `lisan-ios-simulator` | `Lisan-simulator.zip` containing `App.app`, plus `Lisan-simulator.zip.sha256` |
 | `lisan-ios-build-report` | Xcode/SDK/host-architecture record, build/package-resolution logs, compiled artwork inventory, built Info.plist and scope note |
 
@@ -79,23 +82,38 @@ For example:
 
 ```powershell
 gh run download ANDROID_RUN_ID -n lisan-debug-apk --dir .\lisan-native\android-debug
-gh run download ANDROID_RUN_ID -n lisan-unsigned-release-aab --dir .\lisan-native\android-unsigned
+gh run download ANDROID_RELEASE_RUN_ID -n lisan-release-aab --dir .\lisan-native\android-release
 gh run download IOS_RUN_ID -n lisan-ios-simulator --dir .\lisan-native\ios-simulator
 ```
 
-The Android job invokes `assembleDebug bundleRelease`. It verifies the APK's
-`com.alqari.lisan` package, `Lisan` launcher label, MainActivity, icon and
-APK signature, then checks the bundled Capacitor config and production web
-identity in both APK and AAB. It rejects JAR signing metadata in the AAB,
-so a mistakenly signed release is not published as “unsigned.”
+The Android job invokes `assembleDebug` or `bundleRelease`, never both.
+It verifies debug APK package/version/launcher/icon/signature, or the release
+AAB signature against the configured keystore alias with `jarsigner -verify
+-strict`. Both modes verify `com.alqari.lisan`, the `Lisan` name, absence of
+a remote preview URL and exact bundled production assets.
+
+Release mode uses the same repository secrets as Mushaf:
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`
+and `ANDROID_KEY_PASSWORD`. The key is decoded only for release, confined to
+ignored `.native-signing/lisan.keystore` and removed even on failure. No key
+is included in diagnostics or artifacts. Development does not access these
+secrets. `*.keystore` files are ignored as an additional safeguard.
+
+The version name comes from `lisan-app/package.json`; versionCode is
+`GITHUB_RUN_NUMBER`, so subsequent workflow runs increase it. A release tag
+such as `lisan-v1.0.0` must match the package version or the build fails.
+Do not reset this workflow's numbering below a versionCode already uploaded
+to Play Console. The signed AAB is ready for manual Play Console upload,
+subject to the publisher's app record, policies and testing. This workflow
+does not upload it or select a Play testing/production track.
 
 The debug APK is signed only with the runner's automatically generated
 **Android debug key**, not an Al-Qari distribution/upload key. A subsequent
 CI run can use a different debug key; upgrading an existing installation
 may therefore fail on signature mismatch. Uninstalling or clearing app data
 can destroy local learning progress. Do not treat this as a user-distribution
-or store-ready build. The unsigned AAB is not directly installable and is
-not ready for Play submission.
+or store-ready build. A release AAB is not directly installable; use Play
+Console testing tracks for distribution of the signed release.
 
 The iOS job resolves Swift packages and builds `App` for
 `generic/platform=iOS Simulator` with `CODE_SIGNING_ALLOWED=NO`,
@@ -122,13 +140,11 @@ require actual device/simulator QA; a compiled bundle is not that evidence.
 
 ### Validation and current status
 
-Both workflows passed official `actionlint` 1.7.12. All 11 Bash run blocks
-passed `bash -n`, embedded Node/Python snippets passed syntax checks, and
-the actual native preflight assertions passed against the existing synced
-Android/iOS projects. Manual-only triggers, read-only permissions, absence
-of signing-secret references and checked-in Gradle/Xcode prerequisites were
-also verified. The audited production assets and artwork were refreshed
-locally with `npm run native:sync`; native compilation uses CI.
+Workflow checks cover Actions expressions, Bash syntax and embedded
+Node/Python snippets. Android signing is validated in the actual release
+job; development and release are separate runs with separate artifacts.
+The audited production assets and artwork are refreshed by Capacitor
+synchronization; native compilation uses CI.
 
 Xcode and Android/JDK compilation are delegated to CI because those local
 toolchains are absent. A successful dispatch plus the named artifacts is the
@@ -167,6 +183,17 @@ verifies the signed iPhone/iPad archive, installed name `Lisan`, compiled
 artwork and bundled production assets, then verifies the exported IPA.
 The version comes from `package.json`; the build number is the workflow run
 number. `lisan-release-ipa` is retained as a GitHub artifact for 14 days.
+
+Before signing, release CI also launches a Release-configuration simulator
+build on an installed iOS 27+ iPhone runtime, verifies it stays running for
+30 seconds, and saves a screenshot/log as `lisan-ios-startup`. The app uses
+`UIApplicationSceneManifest` and `SceneDelegate` to create the Capacitor
+window. Version 1.0.0 build 1 used the legacy app-only lifecycle, which the
+supplied TestFlight report shows iOS 27.2.1 terminating with
+`UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`. Scene
+configuration is regression-checked in source and the actual signed archive.
+Simulator startup is not a substitute for retesting the new build on the
+affected physical iPhone.
 
 Signing credentials are confined to `.native-signing` and a temporary
 keychain. Cleanup restores the original keychain search list and removes

@@ -40,6 +40,7 @@ jobs:
       - name: Install dependencies and check web app
         run: |
           npm ci
+          python3 scripts/test_ios_startup.py
           npm test
           npm run lint
           npm run build
