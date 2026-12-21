@@ -1,7 +1,8 @@
 # Lisan Al-Qari — release-material package
 
-Prepared 21 December 2026. **Copy and artwork are prepared, not published or
-approved. No signed native build or installed-device testing is claimed.**
+Prepared 21 December 2026. **Copy and artwork are prepared, not store-approved.
+Native build/delivery results are tracked separately in Actions; these
+browser captures do not establish installed-device testing.**
 
 Open `index.html` for the gallery; `contact-sheet.jpg` is a review overview,
 not an upload asset. `listing.json` is the canonical English listing, with
@@ -119,7 +120,7 @@ after the release web build is finalized so all imagery reflects that build.
 - `policies/privacy.html` and `policies/support.html`: static hosting drafts.
   These contain conspicuous publisher/contact placeholders and **must not
   be published unchanged**. They have not been hosted or wired into the app.
-- `native-build.md`: Capacitor identity verification and unsigned workflow.
+- `native-build.md`: Capacitor identity verification, unsigned builds and signed App Store delivery.
 
 The publisher must supply the legal operator name, monitored contact address,
 copyright owner, public HTTPS privacy/support URLs, and store account/team

@@ -132,6 +132,8 @@ The bundle ID is `com.alqari.lisan`. Native display names are `Lisan`. `assets/l
 
 Separate manual GitHub workflows compile an installable Android debug APK, an unsigned release AAB, and an unsigned iOS simulator app ZIP. [The native build guide](app-store/native-build.md) lists dispatch commands, artifacts and installation scope. Capacitor synchronization alone does not compile native binaries. Publisher signing and store submission are separate.
 
+The separate `release-lisan-ios.yml` workflow validates the Lisan-only App Store profile against the shared publisher certificate, exports a signed device IPA and optionally uploads it to App Store Connect. It runs only by manual dispatch on `main`; Apple processing, review and public release remain separate.
+
 ## Store material
 
 [`app-store/`](app-store/README.md) contains the Bidayah-style publishing pack: 36 screenshot compositions across six phone/tablet sizes, 24 unframed alternatives, two desktop review captures, Apple/Play icons, a feature graphic, listing exports and privacy/support drafts. Captures use the final production web bundle; they are not installed-native-device certification. Native signing and publisher-owned policy/contact details remain submission requirements.

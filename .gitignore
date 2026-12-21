@@ -5,3 +5,9 @@ playwright-report/
 .env*
 !.env.example
 *.local
+.native-signing/
+native-build/
+*.mobileprovision
+*.p12
+*.p8
+__pycache__/
