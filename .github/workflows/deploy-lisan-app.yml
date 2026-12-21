@@ -72,6 +72,6 @@ jobs:
           SITE_URL: ${{ vars.LISAN_STATIC_WEB_APP_URL }}
         run: |
           set -euo pipefail
-          : "${SITE_URL:?Configure LISAN_STATIC_WEB_APP_URL with this site's verified public URL}"
+          : "${SITE_URL:?Configure LISAN_STATIC_WEB_APP_URL with the verified Lisan public URL}"
           curl --fail --retry 5 --retry-delay 10 --connect-timeout 10 --max-time 60 "$SITE_URL" | grep -q 'data-app="lisan-al-qari"'
           echo "Lisan Al-Qari published and verified: $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
